@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+<rect width="960" height="640" fill="#ffffff"/>
+<text x="40" y="44" font-size="22" font-weight="600" fill="#1a1a1a">现状架构 · 已上线</text>
+<text x="40" y="70" font-size="13" fill="#666">单文件 HTML + 资料库 SDK + 可选本地 LLM 后端</text>
+
+<rect x="40" y="96" width="880" height="120" rx="12" fill="#f5f8ff" stroke="#4a7fd4" stroke-width="1.5"/>
+<text x="60" y="122" font-size="14" font-weight="600" fill="#2c5fa8">浏览器 · 单文件 HTML（零构建 / 零依赖）</text>
+<rect x="60" y="138" width="200" height="56" rx="8" fill="#ffffff" stroke="#b9cdf0"/>
+<text x="160" y="160" font-size="13" fill="#1a1a1a" text-anchor="middle">8 个板块 UI</text>
+<text x="160" y="180" font-size="11" fill="#888" text-anchor="middle">开支 / 求职 / 健康 / 资讯…</text>
+<rect x="280" y="138" width="200" height="56" rx="8" fill="#ffffff" stroke="#b9cdf0"/>
+<text x="380" y="160" font-size="13" fill="#1a1a1a" text-anchor="middle">随手记面板</text>
+<text x="380" y="180" font-size="11" fill="#888" text-anchor="middle">说一句 → 确认卡 → 写表</text>
+<rect x="500" y="138" width="200" height="56" rx="8" fill="#ffffff" stroke="#b9cdf0"/>
+<text x="600" y="160" font-size="13" fill="#1a1a1a" text-anchor="middle">双主题 + 移动端</text>
+<text x="600" y="180" font-size="11" fill="#888" text-anchor="middle">PWA 添加到主屏幕</text>
+<rect x="720" y="138" width="180" height="56" rx="8" fill="#ffffff" stroke="#b9cdf0"/>
+<text x="810" y="160" font-size="13" fill="#1a1a1a" text-anchor="middle">乐观写入</text>
+<text x="810" y="180" font-size="11" fill="#888" text-anchor="middle">1–2 秒 → 即时</text>
+
+<rect x="40" y="248" width="880" height="136" rx="12" fill="#f3fbf6" stroke="#3d9e63" stroke-width="1.5"/>
+<text x="60" y="274" font-size="14" font-weight="600" fill="#256c42">随手记智能链路 · 混合路由</text>
+<rect x="60" y="290" width="130" height="56" rx="8" fill="#ffffff" stroke="#a8d8b9"/>
+<text x="125" y="312" font-size="13" fill="#1a1a1a" text-anchor="middle">用户输入</text>
+<text x="125" y="332" font-size="11" fill="#888" text-anchor="middle">自然语言</text>
+<path d="M190 318 L225 318" stroke="#3d9e63" stroke-width="1.5" fill="none" marker-end="url(#a1)"/>
+<rect x="230" y="290" width="150" height="56" rx="8" fill="#ffffff" stroke="#a8d8b9"/>
+<text x="305" y="312" font-size="13" fill="#1a1a1a" text-anchor="middle">规则守门</text>
+<text x="305" y="332" font-size="11" fill="#888" text-anchor="middle">判板块 / 拒识</text>
+
+<path d="M380 306 L430 280" stroke="#3d9e63" stroke-width="1.5" fill="none" marker-end="url(#a1)"/>
+<rect x="435" y="252" width="150" height="48" rx="8" fill="#ffffff" stroke="#a8d8b9"/>
+<text x="510" y="272" font-size="12" fill="#1a1a1a" text-anchor="middle">判不出 → 用户选</text>
+<text x="510" y="290" font-size="10" fill="#888" text-anchor="middle">不调模型（守门 3 条）</text>
+
+<path d="M380 332 L430 356" stroke="#3d9e63" stroke-width="1.5" fill="none" marker-end="url(#a1)"/>
+<rect x="435" y="334" width="150" height="48" rx="8" fill="#e8f5ec" stroke="#3d9e63"/>
+<text x="510" y="354" font-size="12" fill="#1a1a1a" text-anchor="middle">判得出 → 调 LLM</text>
+<text x="510" y="372" font-size="10" fill="#888" text-anchor="middle">Function Calling</text>
+<path d="M585 358 L625 358" stroke="#3d9e63" stroke-width="1.5" fill="none" marker-end="url(#a1)"/>
+<rect x="630" y="326" width="160" height="64" rx="8" fill="#ffffff" stroke="#a8d8b9"/>
+<text x="710" y="348" font-size="12" fill="#1a1a1a" text-anchor="middle">本地 FastAPI</text>
+<text x="710" y="366" font-size="10" fill="#888" text-anchor="middle">字段白名单校验</text>
+<text x="710" y="382" font-size="10" fill="#888" text-anchor="middle">异常自动回退</text>
+<path d="M790 358 L825 358" stroke="#3d9e63" stroke-width="1.5" fill="none" marker-end="url(#a1)"/>
+<rect x="830" y="338" width="70" height="40" rx="8" fill="#ffffff" stroke="#a8d8b9"/>
+<text x="865" y="363" font-size="11" fill="#1a1a1a" text-anchor="middle">DeepSeek</text>
+
+<rect x="40" y="416" width="580" height="96" rx="12" fill="#fffaf0" stroke="#d19a3a" stroke-width="1.5"/>
+<text x="60" y="442" font-size="14" font-weight="600" fill="#8a5c14">数据层 · WorkBuddy 资料库 SDK</text>
+<text x="60" y="466" font-size="12" fill="#1a1a1a">6 张绑定表：开支 / 求职 / 健康 / 资讯 / 计划 / 复盘</text>
+<text x="60" y="488" font-size="11" fill="#888">写库仍走前端 chatConfirm() → saveRecord()，后端只理解不写库</text>
+
+<rect x="640" y="416" width="280" height="96" rx="12" fill="#f7f0fb" stroke="#9a6bbd" stroke-width="1.5"/>
+<text x="660" y="442" font-size="14" font-weight="600" fill="#6b3d8f">自动化 · 每 4 小时</text>
+<text x="660" y="466" font-size="12" fill="#1a1a1a">AI 行业追踪 → 去重 → 简报</text>
+<text x="660" y="488" font-size="11" fill="#888">推送 + 追加资讯表，无变化静默</text>
+
+<path d="M380 194 L380 240" stroke="#888" stroke-width="1.5" fill="none" marker-end="url(#a2)"/>
+<path d="M810 194 L810 408" stroke="#888" stroke-width="1.2" fill="none" stroke-dasharray="4 3" marker-end="url(#a2)"/>
+
+<rect x="40" y="546" width="880" height="66" rx="12" fill="#f5f5f5" stroke="#ddd"/>
+<text x="60" y="572" font-size="13" font-weight="600" fill="#1a1a1a">实测：50 条评测集 · 分类 98% · 字段 97.8% · 整条全对 94% · P95 1274ms · 回退 0</text>
+<text x="60" y="594" font-size="12" fill="#666">求职场景整条全对：规则 30% → 混合路由 100%（公司名抽取）</text>
+
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="#3d9e63" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+<marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+</svg>

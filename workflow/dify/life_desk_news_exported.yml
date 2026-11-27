@@ -1,0 +1,501 @@
+app:
+  description: AI 行业资讯追踪：采集 → 去重 → 打分 → 摘要 → 推送 → 回写。输入为一批候选资讯（JSON 数组），输出 top 3 中文简报与批次统计。对应工作台优化方案
+    10.4 节。
+  icon: 📰
+  icon_background: '#E8F0FE'
+  mode: workflow
+  name: life_desk_news
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/deepseek:0.0.28@771ac435ac1b16e8b30802aa99b226668f591cad7c5cf36cf42eb559a86a008c
+    version: null
+kind: app
+version: 0.4.0
+workflow:
+  conversation_variables: []
+  environment_variables:
+  - description: 打分阈值：低于此分数的资讯不入简报
+    id: env_score_threshold
+    name: SCORE_THRESHOLD
+    selector:
+    - env
+    - SCORE_THRESHOLD
+    value: 6
+    value_type: integer
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: code
+      id: start-to-dedup
+      source: start_node
+      sourceHandle: source
+      target: dedup_node
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: llm
+      id: dedup-to-score
+      source: dedup_node
+      sourceHandle: source
+      target: score_node
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: score-to-parse
+      source: score_node
+      sourceHandle: source
+      target: parse_node
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: parse-to-branch
+      source: parse_node
+      sourceHandle: source
+      target: branch_node
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: llm
+      id: branch-to-summary
+      source: branch_node
+      sourceHandle: 'true'
+      target: summary_node
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: summary-to-clean
+      source: summary_node
+      sourceHandle: source
+      target: clean_node
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: end
+      id: clean-to-end
+      source: clean_node
+      sourceHandle: source
+      target: end_node
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: end
+      id: branch-to-end-silent
+      source: branch_node
+      sourceHandle: 'false'
+      target: end_node
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: 输入一批候选资讯，JSON 数组，每项含 title / url / source / published_at
+        selected: false
+        title: 开始
+        type: start
+        variables:
+        - label: 资讯批次（JSON）
+          max_length: null
+          options: []
+          required: true
+          type: paragraph
+          variable: news_batch
+      height: 96
+      id: start_node
+      position:
+        x: 30
+        y: 260
+      positionAbsolute:
+        x: 30
+        y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "\nimport json\nimport hashlib\n\n\ndef main(news_batch: str) -> dict:\n\
+          \    \"\"\"节点 2：去重 + 清洗。按 url 优先、title 兜底生成稳定哈希；过滤空标题。\"\"\"\n    try:\n\
+          \        items = json.loads(news_batch) if isinstance(news_batch, str) else\
+          \ news_batch\n    except Exception:\n        items = []\n    if not isinstance(items,\
+          \ list):\n        items = []\n    seen = set()\n    unique = []\n    for\
+          \ it in items:\n        if not isinstance(it, dict):\n            continue\n\
+          \        title = str(it.get('title', '')).strip()\n        if not title:\n\
+          \            continue\n        key_src = str(it.get('url', '')).strip()\
+          \ or title\n        key = hashlib.md5(key_src.encode('utf-8')).hexdigest()\n\
+          \        if key in seen:\n            continue\n        seen.add(key)\n\
+          \        unique.append({\n            'title': title,\n            'url':\
+          \ str(it.get('url', '')).strip(),\n            'source': str(it.get('source',\
+          \ '')).strip(),\n            'published_at': str(it.get('published_at',\
+          \ '')).strip(),\n        })\n    return {\n        'unique_items': unique,\n\
+          \        'input_count': len(items),\n        'unique_count': len(unique),\n\
+          \        'dedup_json': json.dumps(unique, ensure_ascii=False),\n    }\n"
+        code_language: python3
+        desc: 节点 2：按 URL + 标题哈希去重，输出清洗后的 JSON
+        outputs:
+          dedup_json:
+            children: null
+            type: string
+          input_count:
+            children: null
+            type: number
+          unique_count:
+            children: null
+            type: number
+          unique_items:
+            children: null
+            type: array[object]
+        selected: false
+        title: 2 去重
+        type: code
+        variables:
+        - value_selector:
+          - start_node
+          - news_batch
+          variable: news_batch
+      height: 88
+      id: dedup_node
+      position:
+        x: 334
+        y: 260
+      positionAbsolute:
+        x: 334
+        y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        completion_params:
+          max_tokens: 2000
+          response_format:
+            type: json_object
+          temperature: 0
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 节点 3：按相关度 / 新颖度 / 可行动性打 0-10 分，strict JSON 输出
+        mode: chat
+        model:
+          mode: chat
+          name: deepseek-v4-flash
+          provider: langgenius/deepseek/deepseek
+        prompt_template:
+        - role: system
+          text: '你是 AI 行业资讯分析师。对每条资讯按三个维度打 0-10 分：relevance（与 AI 应用/大模型/自动化相关度）、novelty（相对已知信息的新颖度）、actionable（对求职者是否有可行动价值，如招聘信号、可上手工具、可写进作品的方向）。
+
+            只输出一个 JSON 对象：{"scored":[{"title":"...","url":"...","source":"...","published_at":"...","relevance":0,"novelty":0,"actionable":0,"total":0,"reason":"不超过30字"}]}
+
+            硬性要求：total = (relevance+novelty+actionable)/3，保留一位小数；不得新增字段；不得输出解释性文字；输入为空时返回
+            {"scored":[]}。'
+        - role: user
+          text: 候选资讯：{{#dedup_node.dedup_json#}}
+        retry_config:
+          enabled: true
+          exponential_backoff:
+            enabled: true
+            max_interval: 10000
+            multiplier: 2
+          max_retries: 2
+          retry_interval: 1000
+        selected: false
+        structured_output:
+          enabled: false
+        title: 3 打分
+        type: llm
+        variables: []
+        vision:
+          configs:
+            variable_selector: []
+          enabled: false
+      height: 96
+      id: score_node
+      position:
+        x: 638
+        y: 260
+      positionAbsolute:
+        x: 638
+        y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "\nimport json\nimport re\n\n\ndef main(llm_text: str, threshold: float)\
+          \ -> dict:\n    \"\"\"节点 4：输出治理 + 解析 + 阈值过滤 + top 3。\n    DeepSeek v4 会在正文前输出\
+          \ <think> 思考段，必须先剥离再 json.loads；\n    同时兼容 ```json 代码块包裹。任何解析失败都安全降级为空，不把脏数据写进简报。\"\
+          \"\"\n    raw = llm_text or ''\n    text = re.sub(r'<think>.*?</think>',\
+          \ '', raw, flags=re.S)\n    text = re.sub(r'<!--.*?-->', '', text, flags=re.S)\n\
+          \    text = re.sub(r'^```(?:json)?|```$', '', text.strip(), flags=re.M).strip()\n\
+          \    scored = []\n    try:\n        data = json.loads(text)\n        scored\
+          \ = data.get('scored', []) if isinstance(data, dict) else []\n    except\
+          \ Exception:\n        # 兜底：截取第一个 { 到最后一个 } 再试一次\n        try:\n        \
+          \    a, b = text.find('{'), text.rfind('}')\n            if a >= 0 and b\
+          \ > a:\n                data = json.loads(text[a:b+1])\n               \
+          \ scored = data.get('scored', []) if isinstance(data, dict) else []\n  \
+          \      except Exception:\n            scored = []\n    cleaned = []\n  \
+          \  for s in scored:\n        if not isinstance(s, dict):\n            continue\n\
+          \        try:\n            total = float(s.get('total', 0))\n        except\
+          \ Exception:\n            total = 0.0\n        if total >= threshold:\n\
+          \            cleaned.append(s)\n    cleaned.sort(key=lambda x: float(x.get('total',\
+          \ 0)), reverse=True)\n    top = cleaned[:3]\n    return {\n        'kept_count':\
+          \ len(cleaned),\n        'top_json': json.dumps(top, ensure_ascii=False),\n\
+          \        'has_news': len(top) > 0,\n    }\n"
+        code_language: python3
+        desc: 节点 4：阈值过滤 + top 3 选取，含 JSON 解析失败降级
+        outputs:
+          has_news:
+            children: null
+            type: boolean
+          kept_count:
+            children: null
+            type: number
+          top_json:
+            children: null
+            type: string
+        selected: false
+        title: 4 阈值过滤
+        type: code
+        variables:
+        - value_selector:
+          - score_node
+          - text
+          variable: llm_text
+        - value_selector:
+          - env
+          - SCORE_THRESHOLD
+          variable: threshold
+      height: 88
+      id: parse_node
+      position:
+        x: 942
+        y: 260
+      positionAbsolute:
+        x: 942
+        y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: cond-has-news
+            value: 'true'
+            varType: boolean
+            variable_selector:
+            - parse_node
+            - has_news
+          id: 'true'
+          logical_operator: and
+        desc: 节点 5：无新增则不推送，静默结束
+        selected: false
+        title: 5 条件分支
+        type: if-else
+      height: 126
+      id: branch_node
+      position:
+        x: 1246
+        y: 260
+      positionAbsolute:
+        x: 1246
+        y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        completion_params:
+          temperature: 0.3
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 节点 6：把 top 3 压成中文简报，每条最多 2 句，附原文链接
+        mode: chat
+        model:
+          mode: chat
+          name: deepseek-v4-flash
+          provider: langgenius/deepseek/deepseek
+        prompt_template:
+        - role: system
+          text: "你是求职者的 AI 行业情报助理。把输入的 top 资讯压缩成中文简报。\n规则：每条最多 2 句，先说事实再说对求职/作品的意义；必须附原文链接；总长度不超过\
+            \ 300 字；不要编造输入里没有的信息；按 total 从高到低排列。\n格式：\n1. 【标题】一句话事实。一句话意义。\n   链接：url\n\
+            （依次列 2-3 条）"
+        - role: user
+          text: top 资讯：{{#parse_node.top_json#}}
+        retry_config:
+          enabled: true
+          exponential_backoff:
+            enabled: false
+            max_interval: 10000
+            multiplier: 2
+          max_retries: 2
+          retry_interval: 1000
+        selected: false
+        structured_output:
+          enabled: false
+        title: 6 摘要
+        type: llm
+        variables: []
+        vision:
+          configs:
+            variable_selector: []
+          enabled: false
+      height: 96
+      id: summary_node
+      position:
+        x: 1550
+        y: 220
+      positionAbsolute:
+        x: 1550
+        y: 220
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "\nimport re\n\n\ndef main(raw: str) -> dict:\n    \"\"\"节点 7：输出治理——剥离推理模型的\
+          \ <think> 思考段与行首空白，保证简报可直接推送。\"\"\"\n    text = raw or ''\n    text = re.sub(r'<think>.*?</think>',\
+          \ '', text, flags=re.S)\n    text = re.sub(r'<!--.*?-->', '', text, flags=re.S)\n\
+          \    lines = [ln.rstrip() for ln in text.splitlines()]\n    cleaned = '\\\
+          n'.join(lines).strip()\n    return {'brief': cleaned, 'stripped_think':\
+          \ len(text) != len(raw)}\n"
+        code_language: python3
+        desc: 节点 7：输出治理，剥离 <think> 思考段（模型输出不可信的兜底）
+        outputs:
+          brief:
+            children: null
+            type: string
+          stripped_think:
+            children: null
+            type: boolean
+        selected: false
+        title: 7 输出治理
+        type: code
+        variables:
+        - value_selector:
+          - summary_node
+          - text
+          variable: raw
+      height: 88
+      id: clean_node
+      position:
+        x: 1854
+        y: 180
+      positionAbsolute:
+        x: 1854
+        y: 180
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: 节点 8：输出简报与批次统计；回写数据表在下一版用 HTTP 节点接入
+        outputs:
+        - value_selector:
+          - clean_node
+          - brief
+          value_type: string
+          variable: brief
+        - value_selector:
+          - dedup_node
+          - input_count
+          value_type: number
+          variable: input_count
+        - value_selector:
+          - dedup_node
+          - unique_count
+          value_type: number
+          variable: unique_count
+        - value_selector:
+          - parse_node
+          - kept_count
+          value_type: number
+          variable: kept_count
+        - value_selector:
+          - parse_node
+          - top_json
+          value_type: string
+          variable: top_json
+        selected: false
+        title: 8 结束
+        type: end
+      height: 120
+      id: end_node
+      position:
+        x: 2158
+        y: 260
+      positionAbsolute:
+        x: 2158
+        y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.55
+  rag_pipeline_variables: []

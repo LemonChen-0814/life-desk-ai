@@ -1,0 +1,92 @@
+{
+  "strategy": "rule_gate_then_llm",
+  "total": 50,
+  "llm_calls": 47,
+  "gated": 3,
+  "kind_ok": 49,
+  "field_ok": 91,
+  "field_total": 93,
+  "full_ok": 47,
+  "fallback": 0,
+  "p50_ms": 912.6275999999507,
+  "p95_ms": 1273.8433000001805,
+  "by_group": {
+    "expense": {
+      "n": 10,
+      "kind": 10,
+      "full": 10
+    },
+    "job": {
+      "n": 10,
+      "kind": 10,
+      "full": 10
+    },
+    "workout": {
+      "n": 10,
+      "kind": 10,
+      "full": 8
+    },
+    "ambiguous": {
+      "n": 8,
+      "kind": 7,
+      "full": 7
+    },
+    "long": {
+      "n": 6,
+      "kind": 6,
+      "full": 6
+    },
+    "edge": {
+      "n": 6,
+      "kind": 6,
+      "full": 6
+    }
+  },
+  "misses": [
+    {
+      "id": 23,
+      "text": "健身45分钟",
+      "want": "workout",
+      "got": "workout",
+      "wantF": {
+        "项目": "力量训练",
+        "时长分钟": 45
+      },
+      "gotF": {
+        "日期": "2026-11-21",
+        "类别": "运动",
+        "项目": "其他",
+        "时长分钟": 45,
+        "完成": true
+      },
+      "source": null
+    },
+    {
+      "id": 30,
+      "text": "计划明天跑步，还没去",
+      "want": "workout",
+      "got": "workout",
+      "wantF": {
+        "项目": "跑步",
+        "完成": false
+      },
+      "gotF": {
+        "日期": "2026-11-22",
+        "类别": "运动",
+        "项目": "跑步"
+      },
+      "source": null
+    },
+    {
+      "id": 38,
+      "text": "花了3小时准备面试",
+      "want": null,
+      "got": "job",
+      "wantF": {},
+      "gotF": {
+        "备注": "花了3小时准备面试"
+      },
+      "source": null
+    }
+  ]
+}
