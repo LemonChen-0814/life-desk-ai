@@ -9,10 +9,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="生活台">
-<meta name="theme-color" content="#6C63FF">
+<meta name="theme-color" content="#FF8A65">
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <link rel="apple-touch-icon" sizes="180x180" href="https://workbuddy-space-static.codebuddy.work/image/l11jArWkVxmauGbMuilR2d.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%236C63FF'/%3E%3Cg fill='%23F6F7FC'%3E%3Crect x='14' y='14' width='16' height='16' rx='3'/%3E%3Crect x='34' y='14' width='16' height='16' rx='3'/%3E%3Crect x='14' y='34' width='16' height='16' rx='3'/%3E%3C/g%3E%3Crect x='34' y='34' width='16' height='16' rx='3' fill='%23FF7A59'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FF8A65'/%3E%3Cg fill='%23FFFFFF'%3E%3Cellipse cx='32' cy='41' rx='12' ry='10'/%3E%3Cellipse cx='15' cy='28' rx='5' ry='7' transform='rotate(-22 15 28)'/%3E%3Cellipse cx='26' cy='18' rx='5' ry='7' transform='rotate(-8 26 18)'/%3E%3Cellipse cx='38' cy='18' rx='5' ry='7' transform='rotate(8 38 18)'/%3E%3Cellipse cx='49' cy='28' rx='5' ry='7' transform='rotate(22 49 28)'/%3E%3C/g%3E%3C/svg%3E">
 <script>try{if(window.navigator.standalone===true||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches))document.documentElement.classList.add("is-app");}catch(e){}</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -912,6 +912,221 @@ html[data-theme="noir"] .news-thumb{filter:brightness(.86)}
   .news-card .news-t{font-size:13px}
   .news-card .news-s{font-size:11px}
 }
+/* --- 23 期：AI 资讯体系升级（信源分类/按天索引/每日简报/排版优化） --- */
+/* 信源三档标签 */
+.news-src{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;border-radius:5px;padding:2px 7px;white-space:nowrap}
+.news-src.off{background:var(--c-hl-soft);color:var(--c-hl-text)}
+.news-src.media{background:var(--c-job-soft);color:var(--c-job-text)}
+.news-src.rumor{background:var(--danger-soft);color:var(--danger-text)}
+.news-src.rumor::before{content:"⚠";font-size:10px}
+/* 筛选行：信源维度 */
+.news-filters.sec{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line)}
+.news-filters .chip[data-news-src].on{background:var(--pri-soft);border-color:var(--pri)}
+/* 信源筛选激活时传闻条目强调 */
+.news-card.is-rumor{border-left:3px solid var(--danger)}
+/* 按天分组折叠 */
+.news-day{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden;background:var(--card)}
+.news-day>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:10px 13px;font-size:13px;font-weight:700;color:var(--tx);background:var(--surface-2);user-select:none;-webkit-user-select:none}
+.news-day>summary::-webkit-details-marker{display:none}
+.news-day>summary::before{content:"▸";font-size:11px;color:var(--pri-ink);transition:transform .15s}
+.news-day[open]>summary::before{transform:rotate(90deg)}
+.news-day>summary .nd-count{font-size:11px;font-weight:600;color:var(--tx2);background:var(--pri-soft);border-radius:999px;padding:1px 8px}
+.news-day>summary .nd-today{margin-left:auto;font-size:11px;color:var(--pri-ink)}
+.news-day>.nd-body{padding:11px}
+/* 每日简报区 */
+.brief-card{background:linear-gradient(135deg,var(--pri-soft),var(--card));border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin-bottom:10px}
+.brief-card .bc-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.brief-card .bc-h b{font-size:15px;color:var(--tx)}
+.brief-card .bc-h .bc-date{font-size:12px;color:var(--tx2);margin-left:auto}
+.brief-card .bc-pts{font-size:13px;line-height:1.85;color:var(--tx);white-space:pre-line}
+.brief-card .bc-empty{font-size:13px;color:var(--tx2);line-height:1.7}
+/* 排版优化：卡片层次与呼吸感 */
+.news-card{padding:13px 14px;margin-bottom:10px;line-height:1.65}
+.news-card .news-t{font-weight:700;letter-spacing:.1px}
+.news-card .news-s{line-height:1.75;color:var(--tx2-strong)}
+.news-card .news-f{margin-top:9px;padding-top:8px;border-top:1px solid var(--line)}
+.news-bar .nb-s{line-height:1.75}
+
+/* ============================================================
+   v24 宠物可爱风（奶油爪 Cream Paw / 夜窝 Cozy Den）
+   最后声明，覆盖 v19 变量；保留双主题值与全部业务字段
+   ============================================================ */
+:root{
+  --bg:#FFF8F3;--card:#FFFFFF;--surface-2:#FFF2EA;--surface-3:#FFE7DC;
+  --line:#F2E1D8;--line-strong:#E4C9BB;
+  --tx:#3D2E2A;--tx2:#8A726B;--tx2-strong:#756059;--tx3:#B9A39B;
+  --pri:#FF8A65;--pri-ink:#E56A45;--pri-600:#F27450;--pri-400:#FFAE92;
+  --pri-grad:linear-gradient(135deg,#FF9E7A 0%,#FF7089 100%);
+  --pri-soft:#FFF0E8;--pri-ring:rgba(255,138,101,.18);--on-grad:#FFFFFF;--cta:#FF8A65;
+  --accent:#FF7A93;--accent-soft:#FFEBF0;--accent-ink:#D95370;
+  --mint:#4FC49B;--mint-soft:#E4F8EF;--mint-ink:#25805F;
+  --success:#38B98A;--success-text:#1F7B59;
+  --warning:#F5A623;--warning-soft:#FFF4DE;--warning-text:#9A6100;
+  --danger:#F2687B;--danger-soft:#FFE9ED;--danger-text:#C63E55;
+  --info:#59AEEB;--info-soft:#E8F4FF;--info-text:#2878B8;
+  --c-ov:#FF8A65;--c-ov-soft:#FFF0E8;--c-ov-text:#E56A45;
+  --c-ex:#FF7A93;--c-ex-soft:#FFEBF0;--c-ex-text:#D95370;
+  --c-job:#6C9BF5;--c-job-soft:#EAF1FF;--c-job-text:#3B6FD4;
+  --c-hl:#4FC49B;--c-hl-soft:#E4F8EF;--c-hl-text:#25805F;
+  --c-ai:#B37BEC;--c-ai-soft:#F5EAFF;--c-ai-text:#8E4DC7;
+  --c-todo:#48BED0;--c-todo-soft:#E5F8FB;--c-todo-text:#278B9B;
+  --c-plan:#F5B13B;--c-plan-soft:#FFF5E0;--c-plan-text:#9C6B1A;
+  --c-ins:#F2799F;--c-ins-soft:#FFEAF2;--c-ins-text:#CB4E78;
+  --gauge-1:#FF9E7A;--gauge-2:#FF7089;--gauge-track:#FFE7DC;
+  --cal-0:#FFF2EA;--cal-1:#E4F8EF;--cal-2:#9BDFC4;--cal-3:#4FC49B;
+  --fn-1:#FFEDE4;--fn-2:#FFD9C7;--fn-3:#FFBE9F;--fn-4:#FF9E78;--fn-5:#FF8A65;
+  --sh-1:0 2px 10px rgba(120,70,50,.05);--sh-2:0 8px 24px rgba(120,70,50,.08);
+  --sh-3:0 16px 38px rgba(120,70,50,.13);--sh-glow:0 8px 20px rgba(255,138,101,.30);
+  --r-xs:8px;--r-sm:14px;--r-md:20px;--r-lg:26px;--r-pill:999px;
+  --mask:rgba(61,46,42,.42);
+  --toast-bg:#3D2E2A;--toast-fg:#FFF8F3;
+  --a2hs-bg:#3D2E2A;--a2hs-fg:#FFF8F3;--a2hs-sub:#D2BDB5;
+  --grid:rgba(255,138,101,.055);
+}
+html[data-theme="noir"]{
+  --bg:#21191C;--card:#2E2428;--surface-2:#382C31;--surface-3:#44353B;
+  --line:#49383E;--line-strong:#5E4A51;
+  --tx:#FFF1EA;--tx2:#C2A9A2;--tx2-strong:#D6BDB5;--tx3:#8C7470;
+  --pri:#FFA989;--pri-ink:#FFC4A9;--pri-600:#F79A76;--pri-400:#FFCBB4;
+  --pri-grad:linear-gradient(135deg,#FFB695 0%,#FF8BA3 100%);
+  --pri-soft:rgba(255,169,137,.15);--pri-ring:rgba(255,169,137,.25);--on-grad:#21191C;--cta:#FF9A76;
+  --accent:#FF96AC;--accent-soft:rgba(255,150,172,.15);--accent-ink:#FFBECB;
+  --mint:#63DCB0;--mint-soft:rgba(99,220,176,.15);--mint-ink:#9DE8C9;
+  --success:#4FD4A2;--success-text:#9DE8C9;
+  --warning:#FFC45E;--warning-soft:rgba(255,196,94,.15);--warning-text:#FFD79A;
+  --danger:#FF7B8D;--danger-soft:rgba(255,123,141,.15);--danger-text:#FFAEB9;
+  --info:#74BDFF;--info-soft:rgba(116,189,255,.15);--info-text:#A9D4FF;
+  --c-ov:#FFA989;--c-ov-soft:rgba(255,169,137,.15);--c-ov-text:#FFC4A9;
+  --c-ex:#FF96AC;--c-ex-soft:rgba(255,150,172,.15);--c-ex-text:#FFBECB;
+  --c-job:#74BDFF;--c-job-soft:rgba(116,189,255,.15);--c-job-text:#A9D4FF;
+  --c-hl:#63DCB0;--c-hl-soft:rgba(99,220,176,.15);--c-hl-text:#9DE8C9;
+  --c-ai:#C89BFF;--c-ai-soft:rgba(200,155,255,.15);--c-ai-text:#DFC1FF;
+  --c-todo:#6FD3E5;--c-todo-soft:rgba(111,211,229,.15);--c-todo-text:#A8E6F1;
+  --c-plan:#FFC45E;--c-plan-soft:rgba(255,196,94,.15);--c-plan-text:#FFD79A;
+  --c-ins:#FF9DBB;--c-ins-soft:rgba(255,157,187,.15);--c-ins-text:#FFC6D8;
+  --gauge-1:#FFB695;--gauge-2:#FF8BA3;--gauge-track:#44353B;
+  --cal-0:#382C31;--cal-1:rgba(99,220,176,.16);--cal-2:rgba(99,220,176,.4);--cal-3:#63DCB0;
+  --fn-1:#3A2A31;--fn-2:#50313B;--fn-3:#6A3A48;--fn-4:#8B4A58;--fn-5:#FF9A76;
+  --sh-1:0 2px 10px rgba(0,0,0,.28);--sh-2:0 8px 24px rgba(0,0,0,.36);
+  --sh-3:0 16px 38px rgba(0,0,0,.5);--sh-glow:0 8px 20px rgba(255,169,137,.22);
+  --mask:rgba(0,0,0,.56);
+  --toast-bg:#FFF1EA;--toast-fg:#21191C;
+  --a2hs-bg:#FFF1EA;--a2hs-fg:#21191C;--a2hs-sub:#6E5854;
+  --grid:rgba(255,169,137,.05);
+}
+/* 方格纸底纹（参考图1） */
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+html[data-theme="noir"] body::before{background:radial-gradient(900px 420px at 74% -8%,rgba(255,169,137,.07),transparent 70%),radial-gradient(760px 400px at 8% 100%,rgba(255,139,163,.05),transparent 70%)}
+/* 圆润可爱：大圆角 + pill 按钮 */
+.card{border-radius:var(--r-lg);box-shadow:var(--sh-2)}
+.btn,.btn-mini,.btn-primary,.btn-ghost{border-radius:var(--r-pill)}
+input,select,textarea{border-radius:var(--r-sm)}
+.tab{border-radius:var(--r-md)}
+.theme-btn .tdot{border-radius:50%}
+.theme-btn[data-theme-val="noir"] .tdot{background:#FF8BA3;box-shadow:0 0 8px rgba(255,139,163,.55)}
+/* 记账圆形分类图标 */
+.cat-picker{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:0 0 14px;padding:12px 10px;background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:var(--r-md)}
+.cat-pill{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 2px;border:0;background:transparent;color:var(--tx2);cursor:pointer;border-radius:var(--r-sm);min-height:0;font-size:12px;transition:transform .15s,background .15s,color .15s}
+.cat-pill:hover{background:var(--card);transform:translateY(-2px)}
+.cat-pill:active{transform:scale(.95)}
+.cat-pill .cp-emoji{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;background:var(--card);border:2px solid var(--line);box-shadow:var(--sh-1)}
+.cat-pill .cp-name{font-size:12px;font-weight:600;white-space:nowrap}
+.cat-pill.on{color:var(--pri-ink)}
+.cat-pill.on .cp-emoji{border-color:var(--pri);background:var(--pri-soft);box-shadow:var(--sh-glow)}
+@media(max-width:768px){.cat-picker{grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 8px}.cat-pill .cp-emoji{width:40px;height:40px;font-size:20px}}
+
+/* ===== 第25期：面试作战室 + 公司情报站 ===== */
+.qb-hero{background:linear-gradient(135deg,var(--pri-soft),var(--card));border-color:var(--line-strong)}
+.qb-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.qb-hero-sub{font-size:12px;color:var(--tx2);margin-top:3px}
+#qbDrawCard{margin-top:12px}
+.qb-empty{font-size:12.5px;color:var(--tx2);padding:16px;text-align:center;border:1px dashed var(--line-strong);border-radius:12px;background:var(--card)}
+.qb-draw-q{font-size:14px;font-weight:600;color:var(--tx);line-height:1.6}
+.qb-draw-meta{font-size:11.5px;color:var(--tx2);margin-top:6px}
+.qb-draw-act{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.qb-reveal{font-size:12.5px;color:var(--tx);line-height:1.7;margin-top:10px;padding:11px 12px;background:var(--surface-2);border-radius:10px;white-space:pre-wrap}
+.qb-reveal .lb{font-weight:600;color:var(--pri-ink)}
+.qb-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.qb-sec-head h2{margin:0}
+.qb-add{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface-2)}
+.qb-add-sum{cursor:pointer;padding:10px 2px;font-size:12.5px;color:var(--pri-ink);font-weight:600;list-style:none}
+.qb-add-sum::-webkit-details-marker{display:none}
+.qb-add-sum:before{content:"+ ";font-weight:700}
+.qb-add[open] .qb-add-sum:before{content:"− "}
+.qb-add form,.qb-add .form-actions{padding-bottom:12px}
+.qb-hidden{display:none}
+.qb-card{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:9px;background:var(--card)}
+.qb-card-h{display:flex;align-items:flex-start;gap:8px}
+.qb-card-q{font-size:13px;font-weight:600;line-height:1.55;flex:1;color:var(--tx)}
+.qb-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.qb-tag{font-size:10.5px;padding:2px 8px;border-radius:999px;background:var(--pri-soft);color:var(--pri-ink);border:1px solid var(--pri-ring)}
+.qb-tag.kp{background:var(--mint-soft);color:var(--mint-ink);border-color:transparent}
+.qb-stars{display:flex;gap:2px;align-items:center;margin-top:8px}
+.qb-star{font-size:19px;line-height:1;color:var(--line-strong);cursor:pointer;padding:0 2px;transition:transform .12s}
+.qb-star:hover{transform:scale(1.18)}
+.qb-star.on{color:#F5A623}
+.qb-star-lb{font-size:11px;color:var(--tx2);margin-left:6px}
+.qb-card-body{font-size:12px;color:var(--tx2);line-height:1.65;margin-top:7px;display:none}
+.qb-card.open .qb-card-body{display:block}
+.qb-card-body .lb{color:var(--tx);font-weight:600}
+.qb-card-acts{display:flex;gap:6px;margin-top:8px}
+.qb-ci-note{font-size:11px;color:var(--tx2)}
+.qb-ci-co{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:9px;background:var(--card)}
+.qb-ci-h{display:flex;align-items:center;gap:8px}
+.qb-ci-co b{font-size:13px;color:var(--tx)}
+.qb-ci-num{font-size:11px;color:var(--pri-ink);background:var(--pri-soft);padding:1px 8px;border-radius:999px}
+.qb-ci-item{font-size:12px;line-height:1.6;margin-top:8px;padding-left:10px;border-left:2px solid var(--pri-400)}
+.qb-ci-item a{color:var(--pri-ink);text-decoration:none;font-weight:600}
+.qb-ci-item a:hover{text-decoration:underline}
+.qb-ci-meta{font-size:10.5px;color:var(--tx2);margin-top:2px}
+.qb-ci-none{font-size:12px;color:var(--tx2);padding:10px 2px}
+@media(max-width:768px){.qb-star{font-size:22px}.qb-hero-top h2{font-size:15px}}
+
+/* ===== 第26期：面经调研 + 语音模拟面试 + 演练记录 ===== */
+.qb-research{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-top:10px}
+.qb-research .fld{margin:0}
+.qb-research button{height:38px}
+.qb-rs-status{font-size:12px;color:var(--tx2);margin-top:9px;line-height:1.6}
+.qb-rs-status.err{color:var(--accent-ink)}
+.qb-mock-acts{display:flex;gap:8px;margin-top:11px}
+.qb-mock-q{font-size:14px;font-weight:600;line-height:1.6;color:var(--tx);padding:12px;background:var(--surface-2);border-radius:12px}
+.qb-mock-meta{font-size:11px;color:var(--tx2);margin-top:6px}
+.qb-mock-answer{width:100%;margin-top:10px;min-height:76px;font-size:13px;line-height:1.6;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);resize:vertical}
+.qb-mic{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);color:var(--tx);font-size:12px;cursor:pointer;margin-top:9px}
+.qb-mic.rec{background:var(--pri);color:var(--on-grad);border-color:var(--pri)}
+.qb-mic-dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.qb-mic.rec .qb-mic-dot{animation:qbPulse 1s infinite}
+@keyframes qbPulse{0%,100%{opacity:1}50%{opacity:.3}}
+.qb-drill{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:9px;background:var(--card)}
+.qb-drill-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qb-drill-q{font-size:12.5px;font-weight:600;line-height:1.5;flex:1;color:var(--tx)}
+.qb-score{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--pri-soft);color:var(--pri-ink)}
+.qb-drill-sec{font-size:12px;line-height:1.65;margin-top:7px;color:var(--tx2)}
+.qb-drill-sec .lb{font-weight:600;color:var(--tx)}
+.qb-drill-sec.good .lb{color:var(--mint-ink)}
+.qb-drill-sec.bad .lb{color:var(--accent-ink)}
+.qb-drill-wait{font-size:11.5px;color:var(--tx2);margin-top:7px}
+.qb-drill-tag{font-size:10.5px;padding:1px 7px;border-radius:999px;background:var(--surface-2);color:var(--tx2)}
+@media(max-width:768px){.qb-research{grid-template-columns:1fr 1fr}.qb-research button{grid-column:1/-1}}
+.qb-status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.qb-status-tag{font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--pri-soft);color:var(--pri-ink)}
+.qb-status-done{font-size:11.5px;color:var(--mint-ink);margin-top:7px}
+.qb-status-sep{height:1px;background:var(--line);margin:10px 0}
+.qb-prog{margin-top:4px}
+.qb-prog-steps{display:flex;gap:4px;align-items:center}
+.qb-step{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:var(--tx2)}
+.qb-step-dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;background:var(--surface-2);border:1px solid var(--line)}
+.qb-step-lb{font-size:10px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.qb-step.done{color:var(--mint-ink)}
+.qb-step.done .qb-step-dot{background:var(--pri-soft);border-color:var(--mint-ink)}
+.qb-step.now{color:var(--pri-ink)}
+.qb-step.now .qb-step-dot{background:var(--pri);border-color:var(--pri);color:var(--on-grad)}
+.qb-prog-bar{height:5px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:9px}
+.qb-prog-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pri-400),var(--pri));transition:width .6s ease}
+.qb-prog-note{font-size:10.5px;color:var(--tx2);margin-top:7px;line-height:1.5}
+.qb-live{font-size:12px;line-height:1.6;color:var(--pri-ink);margin-top:7px;min-height:18px}
+.qb-drill-prog{margin-top:8px}
+@media(max-width:768px){.qb-step-lb{font-size:9px}}
 </style>
 </head>
 <body>
@@ -925,13 +1140,13 @@ html[data-theme="noir"] .news-thumb{filter:brightness(.86)}
   <header class="topbar">
     <button class="nav-toggle" id="navToggle" type="button" aria-label="打开功能菜单" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="brand">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="15.2" rx="4.6" ry="3.8"/><ellipse cx="5.8" cy="10.6" rx="2.05" ry="2.7" transform="rotate(-22 5.8 10.6)"/><ellipse cx="10" cy="6.9" rx="2.05" ry="2.75" transform="rotate(-8 10 6.9)"/><ellipse cx="14.4" cy="6.9" rx="2.05" ry="2.75" transform="rotate(8 14.4 6.9)"/><ellipse cx="18.5" cy="10.6" rx="2.05" ry="2.7" transform="rotate(22 18.5 10.6)"/></svg>
       <span>我的生活台</span>
     </div>
     <div class="top-actions">
       <div class="theme-switch" id="themeSwitch" role="group" aria-label="界面主题">
-        <button class="theme-btn is-active" id="themeDay" type="button" data-theme-val="lumen" aria-pressed="true"><i class="tdot" aria-hidden="true"></i>日间 · 流光</button>
-        <button class="theme-btn" id="themeNight" type="button" data-theme-val="noir" aria-pressed="false"><i class="tdot" aria-hidden="true"></i>夜间 · 夜航</button>
+        <button class="theme-btn is-active" id="themeDay" type="button" data-theme-val="lumen" aria-pressed="true"><i class="tdot" aria-hidden="true"></i>日间 · 奶油爪</button>
+        <button class="theme-btn" id="themeNight" type="button" data-theme-val="noir" aria-pressed="false"><i class="tdot" aria-hidden="true"></i>夜间 · 夜窝</button>
       </div>
       <span id="syncBadge" class="sync-badge s-loading">加载中</span>
     </div>
@@ -953,7 +1168,7 @@ html[data-theme="noir"] .news-thumb{filter:brightness(.86)}
   </div>
 
   <nav class="tabs" id="tabs">
-    <div class="side-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="sh-t">我的生活台</span></div>
+    <div class="side-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="15.2" rx="4.6" ry="3.8"/><ellipse cx="5.8" cy="10.6" rx="2.05" ry="2.7" transform="rotate(-22 5.8 10.6)"/><ellipse cx="10" cy="6.9" rx="2.05" ry="2.75" transform="rotate(-8 10 6.9)"/><ellipse cx="14.4" cy="6.9" rx="2.05" ry="2.75" transform="rotate(8 14.4 6.9)"/><ellipse cx="18.5" cy="10.6" rx="2.05" ry="2.7" transform="rotate(22 18.5 10.6)"/></svg><span class="sh-t">我的生活台</span></div>
     <button class="tab active" type="button" data-tab="overview"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg><span>首页</span></button>
     <div class="side-group">功能模块</div>
     <button class="tab" type="button" data-tab="expense"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/></svg><span>开支</span></button>
@@ -962,8 +1177,7 @@ html[data-theme="noir"] .news-thumb{filter:brightness(.86)}
     <button class="tab" type="button" data-tab="news"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 1-2z"/><path d="M7 8h7M7 12h9M7 16h5"/></svg><span>AI 行业追踪</span></button>
     <button class="tab" type="button" data-tab="todo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3 6l2 2 3-3M3 12l2 2 3-3M3 18l2 2 3-3"/></svg><span>待办</span></button>
     <button class="tab" type="button" data-tab="plan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></svg><span>计划</span></button>
-    <div class="side-group">统计</div>
-    <button class="tab" type="button" data-tab="insights"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>洞察复盘</span></button>
+    <button class="tab" type="button" data-tab="insights"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>面试作战</span></button>
   </nav>
   <div class="nav-mask" id="navMask" aria-hidden="true"></div>
 
@@ -972,7 +1186,7 @@ html[data-theme="noir"] .news-thumb{filter:brightness(.86)}
     <section class="panel" id="panel-overview">
       <div class="home-head">
         <div class="home-greet">
-          <h1 id="homeHi">你好，老大</h1>
+          <h1 id="homeHi">你好，欢迎回来</h1>
           <div class="home-date" id="homeDate">—</div>
         </div>
         <div class="home-kpis" id="homeKpis"></div>
@@ -1033,6 +1247,15 @@ html[data-theme="noir"] .news-thumb{filter:brightness(.86)}
     <section class="panel" id="panel-expense" hidden>
       <div class="card">
         <h2 id="exTitle">记一笔</h2>
+        <div class="cat-picker" id="exCatPicker" role="group" aria-label="常用分类">
+          <button type="button" class="cat-pill on" data-cat="吃饭"><span class="cp-emoji">🍚</span><span class="cp-name">吃饭</span></button>
+          <button type="button" class="cat-pill" data-cat="买东西"><span class="cp-emoji">🛍️</span><span class="cp-name">买东西</span></button>
+          <button type="button" class="cat-pill" data-cat="交通"><span class="cp-emoji">🚌</span><span class="cp-name">交通</span></button>
+          <button type="button" class="cat-pill" data-cat="居住"><span class="cp-emoji">🏠</span><span class="cp-name">居住</span></button>
+          <button type="button" class="cat-pill" data-cat="娱乐"><span class="cp-emoji">🎮</span><span class="cp-name">娱乐</span></button>
+          <button type="button" class="cat-pill" data-cat="医疗"><span class="cp-emoji">💊</span><span class="cp-name">医疗</span></button>
+          <button type="button" class="cat-pill" data-cat="其他"><span class="cp-emoji">🐾</span><span class="cp-name">其他</span></button>
+        </div>
         <div class="form-grid">
           <div class="fld"><label for="exDate">日期</label><input type="date" id="exDate"></div>
           <div class="fld"><label for="exItem">项目</label><input type="text" id="exItem" placeholder="如：午饭"></div>
@@ -1133,6 +1356,10 @@ html[data-theme="noir"] .news-thumb{filter:brightness(.86)}
         <div class="nb-s">每天由定时任务抓取、去重、评分并写入云端，工作台与飞书文档同步；点「刷新最新」重新拉取当批数据。</div>
       </div>
       <div class="card">
+        <h2>📰 每日简报 <span class="sub">每天早 8 点自动生成</span></h2>
+        <div id="briefList"><div class="bc-empty">正在加载简报…</div></div>
+      </div>
+      <div class="card">
         <h2>今日头条 <span class="sub" id="newsHeadCount" data-sp-bindable="database" data-sp-database-id="9E6gUQfMLp043ic9W1PDnY"></span></h2>
         <div id="newsHeads" data-sp-bindable="database" data-sp-database-id="9E6gUQfMLp043ic9W1PDnY"></div>
       </div>
@@ -1141,7 +1368,7 @@ html[data-theme="noir"] .news-thumb{filter:brightness(.86)}
         <div class="news-filters" id="newsFilters" data-sp-bindable="database" data-sp-database-id="9E6gUQfMLp043ic9W1PDnY"></div>
         <div id="newsList" data-sp-bindable="database" data-sp-database-id="9E6gUQfMLp043ic9W1PDnY"></div>
       </div>
-      <div class="tip" style="color:var(--tx2);background:var(--surface-2);border-color:var(--line)">资讯来自公开 RSS 与搜索结果，经去重、评分、固定八类分类与人工复核；评分 ≥ 8 进头条，&lt; 4 不收录，仅爆料或媒体口径的已标注「未经官方证实」。每条都带原文链接。</div>
+      <div class="tip" style="color:var(--tx2);background:var(--surface-2);border-color:var(--line)">资讯来自公开 RSS 与搜索结果，经去重、评分、固定八类分类与人工复核；评分 ≥ 8 进头条，&lt; 4 不收录。每条都标注信源性质：<b>官方一手</b>（官网/官方发布）、<b>权威媒体</b>（正规媒体报道）、<b>传闻爆料</b>（未证实/媒体口径，请谨慎看待）。可按分类、信源筛选，并按天回看。每条都带原文链接。</div>
     </section>
     <!-- 计划进度 -->
     <section class="panel" id="panel-plan" hidden>
@@ -1218,25 +1445,46 @@ html[data-theme="noir"] .news-thumb{filter:brightness(.86)}
       <div class="tip">待办来自求职跟进、每日待办、健康打卡等模块，统一在这里处理。逾期项置顶标红。</div>
     </section>
 
-    <!-- 洞察复盘 -->
+    <!-- 第25期：洞察复盘 → 面试作战室 + 公司情报站 -->
     <section class="panel" id="panel-insights" hidden>
-      <div class="card">
-        <h2 id="reviewTitle">面试复盘 <span class="sub" id="reviewCount"></span></h2>
-        <div class="form-grid">
-          <div class="fld"><label for="rvCompany">公司</label><input type="text" id="rvCompany" placeholder="公司名"></div>
-          <div class="fld"><label for="rvRole">岗位</label><input type="text" id="rvRole" placeholder="岗位名"></div>
-          <div class="fld"><label for="rvRound">轮次</label><select id="rvRound"><option>一面</option><option>二面</option><option>三面</option><option>终面</option><option>HR面</option><option>笔试</option><option>其他</option></select></div>
-          <div class="fld"><label for="rvDate">日期</label><input type="date" id="rvDate"></div>
-          <div class="fld" style="grid-column:1/-1"><label for="rvQ">面试问题</label><textarea id="rvQ" rows="2" placeholder="问了什么问题"></textarea></div>
-          <div class="fld" style="grid-column:1/-1"><label for="rvA">我的回答</label><textarea id="rvA" rows="2" placeholder="当时怎么答的"></textarea></div>
-          <div class="fld" style="grid-column:1/-1"><label for="rvImprove">改进点</label><textarea id="rvImprove" rows="2" placeholder="下次怎么答更好"></textarea></div>
-          <div class="fld"><label for="rvResult">结果</label><select id="rvResult"><option>待定</option><option>通过</option><option>未通过</option></select></div>
-          <div class="fld"><label for="rvNote">备注</label><input type="text" id="rvNote" placeholder="选填"></div>
-        </div>
-        <div class="form-actions"><button class="btn-primary" type="button" id="rvSave">保存复盘</button><button class="btn-ghost" type="button" id="rvCancel" hidden>取消编辑</button></div>
+      <div class="card qb-hero">
+        <div class="qb-hero-top"><div><h2 style="margin:0">面试作战室</h2><div class="qb-hero-sub">随机抽题自测 · 点星标记掌握度</div></div><button class="btn-primary" type="button" id="qbDraw">抽一题</button></div>
+        <div id="qbDrawCard"><div class="qb-empty">点「抽一题」，从你的题库里随机抽一道练手</div></div>
       </div>
-      <div class="card"><h2>渠道与状态分析</h2><div id="insightStats" data-sp-bindable="database" data-sp-database-id="9E6gUQfMLp043ic9W1PDnY"></div></div>
-      <div class="card"><h2>复盘记录 <span class="sub" id="reviewListSub"></span></h2><div id="reviewList" data-sp-bindable="database" data-sp-database-id="9E6gUQfMLp043ic9W1PDnY"></div></div>
+      <div class="card">
+        <div class="qb-sec-head"><h2>我的题库</h2>
+          <button class="btn-mini" type="button" id="qbToggleAdd">+ 加题</button></div>
+        <details class="qb-add" id="qbAddWrap">
+          <summary class="qb-add-sum">录一道题（公司/岗位选填）</summary>
+          <div class="form-grid" style="margin-top:10px">
+            <div class="fld" style="grid-column:1/-1"><label for="rvQ">面试问题 <b style="color:var(--pri-ink)">*</b></label><textarea id="rvQ" rows="2" placeholder="例：讲讲你做过的一个 AI Agent 项目"></textarea></div>
+            <div class="fld" style="grid-column:1/-1"><label for="rvA">我的回答</label><textarea id="rvA" rows="2" placeholder="当时怎么答的 / 标准答案要点"></textarea></div>
+            <div class="fld" style="grid-column:1/-1"><label for="rvImprove">改进点</label><textarea id="rvImprove" rows="2" placeholder="下次怎么答更好"></textarea></div>
+            <div class="fld"><label for="rvCompany">公司（选填）</label><input type="text" id="rvCompany" placeholder="公司名"></div>
+            <div class="fld"><label for="rvRole">岗位（选填）</label><input type="text" id="rvRole" placeholder="岗位名"></div>
+            <div class="fld"><label for="rvRound">轮次</label><select id="rvRound"><option>一面</option><option>二面</option><option>三面</option><option>终面</option><option>HR面</option><option>笔试</option><option>其他</option></select></div>
+            <div class="fld"><label for="rvDate">日期</label><input type="date" id="rvDate"></div>
+            <div class="fld"><label for="rvResult">结果</label><select id="rvResult"><option>待定</option><option>通过</option><option>未通过</option></select></div>
+            <div class="fld"><label for="rvNote">备注</label><input type="text" id="rvNote" placeholder="选填"></div>
+          </div>
+          <div class="form-actions"><button class="btn-primary" type="button" id="rvSave">保存题目</button><button class="btn-ghost" type="button" id="rvCancel" hidden>取消编辑</button></div>
+        </details>
+        <div id="reviewList" data-sp-bindable="database" data-sp-database-id="9E6gUQfMLp043ic9W1PDnY"></div>
+        <div class="qb-hidden" id="insightStats" data-sp-bindable="database" data-sp-database-id="9E6gUQfMLp043ic9W1PDnY"></div>
+      </div>
+      <div class="card">
+        <div class="qb-sec-head"><h2>语音模拟面试</h2><span class="qb-ci-note">面试官念题 · 语音回答</span></div>
+        <div id="mockArea"><div class="qb-empty">点「开始模拟」，面试官会念一道题，用语音或打字回答</div></div>
+        <div class="qb-mock-acts"><button class="btn-primary" type="button" id="mockStart">开始模拟</button><button class="btn-mini" type="button" id="mockSkip">换一题</button></div>
+      </div>
+      <div class="card">
+        <div class="qb-sec-head"><h2>演练记录</h2><span class="qb-ci-note">大模型改进建议</span></div>
+        <div id="drillList"></div>
+      </div>
+      <div class="card">
+        <div class="qb-sec-head"><h2>公司情报站</h2><span class="qb-ci-note">投过的公司 ↔ AI 资讯</span></div>
+        <div id="companyIntel"></div>
+      </div>
     </section>
 
   </main>
@@ -1277,12 +1525,14 @@ var DB_JOB="eZXh3zV5G4eIxWpAV0BQTE";
 var DB_WORKOUT="yVMDiynrEEyxPUhe04bBlq";
 var DB_LOVE="CiiD38SsMyBvO0qJDCKyyz";
 var DB_NEWS="SEuPNwTuZ2OxnjPOJSADFn";
+var DB_BRIEF="J8GzrrxpdQ3b5uBGaOXOR0";
 var DB_PLAN="k152PBhYaKgnOubrVRSSdE";
 var DB_REVIEW="UsjNI7b0SoCEcj10VnIqFD";
+var DB_DRILL="1SLeWxS9XbFDASnFxgvSS1";
 var LS="wb_lifedesk_";
 var SP=(typeof window!=="undefined" && window.__SMART_PAGE__)?window.__SMART_PAGE__:null;
 var db=(SP && SP.database)?SP.database:null;
-var state={expenses:[],jobs:[],workouts:[],loves:[],news:[],plans:[],reviews:[],tab:"overview",budget:3000,sync:"loading",offline:false,newsFilter:"全部",healthMonth:todayStr().slice(0,7),healthSel:todayStr(),waterGoal:8};
+var state={expenses:[],jobs:[],workouts:[],loves:[],news:[],briefs:[],plans:[],reviews:[],drills:[],tab:"overview",budget:3000,sync:"loading",offline:false,newsFilter:"全部",newsSrcFilter:"全部",healthMonth:todayStr().slice(0,7),healthSel:todayStr(),waterGoal:8};
 var editing={expense:null,job:null,workout:null,love:null};
 var NEWS_CATS=["模型发布","融资收购","政策监管","研究论文","开源项目","产品应用","行业观点","其他"];
 /* ---------- v19 双主题：SVG 图表无法直接吃 CSS 变量，统一从这里按当前主题取色 ---------- */
@@ -1291,13 +1541,13 @@ function v19Palette(){
   var s=(typeof getComputedStyle==="function"&&document&&document.documentElement)?getComputedStyle(document.documentElement):null;
   function g(n,f){if(!s||typeof s.getPropertyValue!=="function")return f;var v=s.getPropertyValue(n);return v?String(v).trim():f;}
   return {
-    danger:g("--danger","#F0455D"),pri:g("--pri-ink","#6960F7"),
-    track:g("--gauge-track","#E9ECF6"),tx:g("--tx","#1B1D2E"),tx2:g("--tx2","#6B7085"),
-    expense:g("--c-ex","#FF7A4D"),mint:g("--mint","#19C39B"),warn:g("--warning","#F5A524"),
-    water:g("--c-todo","#17B8D4"),waterSoft:g("--c-todo-soft","#E4F7FB"),waterInk:g("--c-todo-text","#108194"),
-    chartLine:g("--line","#E7EAF3"),heat0:g("--cal-0","#F1F3FA"),
-    gain:g("--mint-ink","#15875F"),loss:g("--danger-text","#C72E48"),
-    gauge1:g("--gauge-1","#6960F7"),gauge2:g("--gauge-2","#9B5CF6")
+    danger:g("--danger","#F2687B"),pri:g("--pri-ink","#E56A45"),
+    track:g("--gauge-track","#FFE7DC"),tx:g("--tx","#3D2E2A"),tx2:g("--tx2","#8A726B"),
+    expense:g("--c-ex","#FF7A93"),mint:g("--mint","#4FC49B"),warn:g("--warning","#F5A623"),
+    water:g("--c-todo","#48BED0"),waterSoft:g("--c-todo-soft","#E5F8FB"),waterInk:g("--c-todo-text","#278B9B"),
+    chartLine:g("--line","#F2E1D8"),heat0:g("--cal-0","#FFF2EA"),
+    gain:g("--mint-ink","#25805F"),loss:g("--danger-text","#C63E55"),
+    gauge1:g("--gauge-1","#FF9E7A"),gauge2:g("--gauge-2","#FF7089")
   };
 }
 function v19SyncThemeUI(v){
@@ -1305,7 +1555,7 @@ function v19SyncThemeUI(v){
   if(d&&d.classList){d.classList.toggle("is-active",v!=="noir");d.setAttribute("aria-pressed",v!=="noir"?"true":"false");}
   if(n&&n.classList){n.classList.toggle("is-active",v==="noir");n.setAttribute("aria-pressed",v==="noir"?"true":"false");}
   var meta=(document&&typeof document.querySelector==="function")?document.querySelector('meta[name="theme-color"]'):null;
-  if(meta)meta.setAttribute("content",v==="noir"?"#0E1020":"#6C63FF");
+  if(meta)meta.setAttribute("content",v==="noir"?"#21191C":"#FF8A65");
 }
 function v19SetTheme(v,save,notify){
   var t=v==="noir"?"noir":"lumen";
@@ -1313,7 +1563,7 @@ function v19SetTheme(v,save,notify){
   v19SyncThemeUI(t);
   if(save){try{localStorage.setItem(THEME_KEY,t);}catch(e){}}
   if(typeof refreshAll==="function")refreshAll();
-  if(notify&&typeof showToast==="function")showToast(t==="noir"?"已切到夜间 · 夜航":"已切到日间 · 流光");
+  if(notify&&typeof showToast==="function")showToast(t==="noir"?"已切到夜间 · 夜窝 🐾":"已切到日间 · 奶油爪 🐾");
 }
 function v19InitTheme(){
   var v="lumen";try{v=localStorage.getItem(THEME_KEY)||"lumen";}catch(e){}
@@ -1527,7 +1777,7 @@ function todayItems(){
   var sp=sportRecords();
   for(i=0;i<sp.length;i++){r=sp[i];if(woKind(r)!=="sport"||fv(r,"完成")===true)continue;var d=String(fv(r,"日期")||"");if(d&&d<=t)out.push({kind:"workout",text:String(fv(r,"项目"))+" · "+String(fv(r,"备注")||"未完成，顺延到今天"),overdue:d<t,act:"workout_makeup",recordId:rid(r),label:"补打卡"});}
   var cupsToday=waterCups(t);
-  if(cupsToday<state.waterGoal)out.push({kind:"workout",text:"今天喝水 "+cupsToday+"/"+state.waterGoal+" 杯，还差 "+(state.waterGoal-cupsToday)+" 杯",overdue:false,act:"water_add",recordId:"",label:"+1 杯"});
+  if(cupsToday<state.waterGoal)out.push({kind:"workout",text:"今天喝水 "+cupsToday+"/"+state.waterGoal+" 杯，还差 "+(state.waterGoal-cupsToday)+" 杯",overdue:false,act:"water_add",recordId:"",label:"+1 杯",progress:{cur:cupsToday,goal:state.waterGoal}});
   for(i=0;i<state.loves.length;i++){r=state.loves[i];if(fv(r,"每年重复")===true||fv(r,"完成")===true)continue;var ld=String(fv(r,"日期")||"");if(!ld||ld>t)continue;out.push({kind:"love",text:String(fv(r,"事项"))+" · "+String(fv(r,"备注")||"待办"),overdue:ld<t,act:"love_done",recordId:rid(r),label:"标记完成"});}
   var hasToday=false;for(i=0;i<state.expenses.length;i++){if(fv(state.expenses[i],"日期")===t){hasToday=true;break;}}
   if(!hasToday)out.push({kind:"expense",text:"今天还没记账，顺手记一笔",overdue:false,act:"goto_expense",recordId:"",label:"去记一笔"});
@@ -1580,7 +1830,7 @@ function nextAnniversary(){
   return best;
 }
 function loveCountdownHtml(ann){
-  if(!ann)return '<div class="empty">还没有设置每年重复的纪念日，去「恋爱」里加一条吧</div>';
+  if(!ann)return '<div class="empty">还没有设置每年重复的纪念日，去记录里加一条吧</div>';
   return '<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="big-num">'+ann.days+'</span><span style="font-size:14px;color:var(--tx2)">天后 · '+escapeHtml(ann.date)+'</span></div>'+
     '<div style="font-size:15px;font-weight:600;margin-top:8px">'+escapeHtml(ann.name)+'</div>'+
     (ann.note?'<div style="font-size:13px;color:var(--tx2);margin-top:4px">'+escapeHtml(ann.note)+'</div>':'');
@@ -1858,17 +2108,59 @@ function newsCoverHtml(cat){
 }
 function newsCardHtml(r,top,latest){
   var t=String(fv(r,"标题")||"无标题"),u=safeUrl(fv(r,"原文链接")),sc=fn(r,"评分"),cat=String(fv(r,"分类")||"其他");
+  var src=String(fv(r,"信源性质")||""),srcCls=src==="官方一手"?"off":(src==="传闻爆料"?"rumor":"media");
+  var srcTag=src?'<span class="news-src '+srcCls+'">'+escapeHtml(src)+'</span>':'';
   var tt=u?'<a href="'+escapeHtml(u)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(t)+'</a>':escapeHtml(t);
-  return '<div class="news-card'+(top?" top":"")+'">'+
+  return '<div class="news-card'+(top?" top":"")+(src==="传闻爆料"?" is-rumor":"")+'">'+
     newsCoverHtml(cat)+
     '<div class="news-body">'+
-    '<div class="news-c"><span class="news-cat">'+escapeHtml(cat)+'</span><span class="news-score'+(sc>=8?" hi":"")+'">'+sc.toFixed(1)+' 分</span>'+
+    '<div class="news-c"><span class="news-cat">'+escapeHtml(cat)+'</span>'+srcTag+'<span class="news-score'+(sc>=8?" hi":"")+'">'+sc.toFixed(1)+' 分</span>'+
     (fv(r,"多源")?'<span class="news-multi">'+escapeHtml(fv(r,"多源"))+'</span>':'')+
     (latest&&String(fv(r,"批次")||"")&&String(fv(r,"批次"))!==latest?'<span class="news-multi">'+escapeHtml(String(fv(r,"批次")))+' 归档</span>':'')+'</div>'+
     '<div class="news-t">'+tt+'</div>'+
     (fv(r,"关键信息")?'<div class="news-s">'+escapeHtml(fv(r,"关键信息"))+'</div>':'')+
     '<div class="news-f"><span>'+escapeHtml(fv(r,"来源"))+'</span><span>'+escapeHtml(fv(r,"发布日期"))+'</span>'+
     (u?'<a class="go" href="'+escapeHtml(u)+'" target="_blank" rel="noopener noreferrer">查看原文 →</a>':'')+'</div></div></div>';
+}
+/* 按批次/日期分组折叠：今天默认展开，历史折叠 */
+function newsGroupByDay(list,latestBatch){
+  var groups={},order=[],i;
+  for(i=0;i<list.length;i++){
+    var d=String(fv(list[i],"批次")||fv(list[i],"发布日期")||"未标日期");
+    if(!groups[d]){groups[d]=[];order.push(d);}
+    groups[d].push(list[i]);
+  }
+  order.sort(function(a,b){return a<b?1:(a>b?-1:0);});
+  var out="";
+  for(i=0;i<order.length;i++){
+    var d=order[i],arr=groups[d],isToday=(d===latestBatch||d===todayStr());
+    out+='<details class="news-day"'+(isToday?" open":"")+'>'+
+      '<summary><span>'+escapeHtml(d)+'</span><span class="nd-count">'+arr.length+' 条</span>'+
+      (isToday?'<span class="nd-today">最新</span>':'')+'</summary>'+
+      '<div class="nd-body">'+arr.map(function(r){return newsCardHtml(r,false,latestBatch);}).join("")+'</div></details>';
+  }
+  return out;
+}
+/* 每日简报渲染：按日期倒序，最多显示最近 5 份 */
+function renderBriefs(){
+  var arr=state.briefs||[],out="",i;
+  if(!arr.length){setHtml("briefList",'<div class="bc-empty">还没有简报，明天早 8 点自动生成第一份。也可以点「刷新最新」拉取。</div>');return;}
+  arr=arr.slice().sort(function(a,b){return String(fv(b,"日期")||"")<String(fv(a,"日期")||"")?-1:1;});
+  for(i=0;i<Math.min(arr.length,5);i++){
+    var r=arr[i],d=String(fv(r,"日期")||""),title=String(fv(r,"标题")||"每日简报"),pts=String(fv(r,"要点")||""),n=fv(r,"条数");
+    out+='<div class="brief-card"><div class="bc-h"><b>'+escapeHtml(title)+'</b><span class="bc-date">'+escapeHtml(d)+(n?' · '+escapeHtml(String(n))+' 条':'')+'</span></div>'+
+      '<div class="bc-pts">'+(pts?escapeHtml(pts):'<span class="bc-empty">这份简报暂无要点</span>')+'</div></div>';
+  }
+  setHtml("briefList",out);
+}
+/* 独立加载简报表，不接入 loadAll 主链，失败静默 */
+function loadBriefs(){
+  if(!db)return Promise.resolve([]);
+  return loadTable(DB_BRIEF).then(function(a){state.briefs=a||[];renderBriefs();return a;}).catch(function(){return [];});
+}
+function loadDrills(){
+  if(!db)return Promise.resolve([]);
+  return loadTable(DB_DRILL).then(function(a){state.drills=a||[];renderDrills();return a;}).catch(function(){return [];});
 }
 function renderNews(){
   var rows=newsSorted(),batch=newsLatestBatch(),i;
@@ -1881,9 +2173,19 @@ function renderNews(){
   for(j=0;j<rows.length;j++){var c=String(fv(rows[j],"分类")||"其他");cnt[c]=(cnt[c]||0)+1;}
   for(j=0;j<NEWS_CATS.length;j++){if(cnt[NEWS_CATS[j]])cats.push(NEWS_CATS[j]);}
   var fh="";for(j=0;j<cats.length;j++)fh+='<button class="chip'+(state.newsFilter===cats[j]?" on":"")+'" type="button" data-news-cat="'+escapeHtml(cats[j])+'">'+escapeHtml(cats[j])+(cats[j]==="全部"?" ("+rows.length+")":" ("+(cnt[cats[j]]||0)+")")+'</button>';
+  var srcCnt={"官方一手":0,"权威媒体":0,"传闻爆料":0};for(j=0;j<rows.length;j++){var sv=String(fv(rows[j],"信源性质")||"");if(srcCnt[sv]!==undefined)srcCnt[sv]++;}
+  fh+='<div class="news-filters sec">';
+  var srcs=["全部","官方一手","权威媒体","传闻爆料"];
+  for(j=0;j<srcs.length;j++)fh+='<button class="chip'+(state.newsSrcFilter===srcs[j]?" on":"")+'" type="button" data-news-src="'+escapeHtml(srcs[j])+'">'+escapeHtml(srcs[j])+(srcs[j]==="全部"?" ("+rows.length+")":" ("+srcCnt[srcs[j]]+")")+'</button>';
+  fh+='</div>';
   setHtml("newsFilters",fh);
-  var list=[];for(j=0;j<rows.length;j++){if(state.newsFilter==="全部"||String(fv(rows[j],"分类")||"其他")===state.newsFilter)list.push(rows[j]);}
-  setHtml("newsList",list.length?list.map(function(r){return newsCardHtml(r,false,batch);}).join(""):'<div class="empty">这个分类还没有资讯</div>');
+  var list=[];for(j=0;j<rows.length;j++){
+    var c2=String(fv(rows[j],"分类")||"其他"),s2=String(fv(rows[j],"信源性质")||"");
+    if(state.newsFilter!=="全部"&&c2!==state.newsFilter)continue;
+    if(state.newsSrcFilter!=="全部"&&s2!==state.newsSrcFilter)continue;
+    list.push(rows[j]);
+  }
+  setHtml("newsList",list.length?newsGroupByDay(list,batch):'<div class="empty">这个筛选条件下还没有资讯</div>');
   setText("newsCount","共 "+rows.length+" 条 · 当前显示 "+list.length+" 条");
   var top3=rows.slice(0,3),oh="";
   for(j=0;j<top3.length;j++){var u=safeUrl(fv(top3[j],"原文链接")),t=String(fv(top3[j],"标题")||"");oh+='<div class="news-mini"><span class="news-cat">'+escapeHtml(fv(top3[j],"分类"))+'</span><div class="n">'+(u?'<a href="'+escapeHtml(u)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(t)+'</a>':escapeHtml(t))+'</div></div>';}
@@ -1893,29 +2195,31 @@ function renderNews(){
 function newsRefresh(){
   if(!db){showToast("当前为离线模式，无法刷新");return;}
   setSync("syncing");
-  return loadTable(DB_NEWS).then(function(a){state.news=a;saveCache();setSync("synced");renderNews();showToast("已重新拉取云端资讯（每 4 小时自动追踪）");})
+  return loadTable(DB_NEWS).then(function(a){state.news=a;saveCache();setSync("synced");renderNews();showToast("已重新拉取云端资讯（每 4 小时自动追踪）");return loadBriefs();})
     .catch(function(err){setSync("synced");showToast("刷新失败："+(err&&err.message?err.message:"请稍后重试"));});
 }
 function newsSetFilter(c){state.newsFilter=c;renderNews();}
+function newsSetSrcFilter(c){state.newsSrcFilter=c;renderNews();}
 function healthSelectDay(d){state.healthSel=d;renderHealthCal();}
 function healthShiftMonth(n){state.healthMonth=monthShift(state.healthMonth,n);renderHealthCal();}
 function quickWater(n){
   if(!db){showToast("当前为离线模式，无法记录");return;}
   var props={"日期":{text:todayStr()},"类别":{select:"喝水"},"项目":{select:"其他"},"时长分钟":{number:0},"强度":{select:"适中"},"杯数":{number:n},"完成":{checkbox:true},"备注":{text:"快速打卡"}};
-  saveRecord("workout",props,null).then(function(){showToast("已记 "+n+" 杯水");}).catch(function(err){showToast("记录失败："+(err&&err.message?err.message:"请重试"));});
+  saveRecord("workout",props,null).then(function(){showToast("已记 "+n+" 杯水 · 今日 "+waterCups(todayStr())+"/"+state.waterGoal+" 杯");}).catch(function(err){showToast("记录失败："+(err&&err.message?err.message:"请重试"));});
 }
 
 /* 待办小卡片：圆形勾选 + 来源标签 + 时效角标 + 进度条 */
-function todoTermPct(it){
-  if(it.overdue)return 100;
-  var d=String(it.due||"");
-  if(!d)return 8;
-  var diff=dayDiff(todayStr(),d);
-  if(diff<=0)return 82;
-  return Math.max(12,82-diff*12);
+/* 进度条表示「完成度」：有数值目标（如喝水 c/g）按真实比例，其余二元待办未完成为 0%。
+   截止紧迫度由「今天截止 / 逾期关注」标签表达，不再混入百分比。 */
+function todoProgressPct(it){
+  if(it.progress){
+    var cur=Number(it.progress.cur)||0,goal=Number(it.progress.goal)||0;
+    if(goal>0)return Math.max(0,Math.min(100,Math.round(cur/goal*100)));
+  }
+  return it.done?100:0;
 }
 function todoCardHtml(it,tag,srcCls,extra){
-  var pct=todoTermPct(it),color=it.overdue?"var(--today)":"var(--pri)";
+  var pct=todoProgressPct(it),color=it.overdue?"var(--today)":"var(--pri)";
   var term=it.overdue?"逾期关注":(it.due?(String(it.due)===todayStr()?"今天截止":("计划 "+escapeHtml(it.due))):"今天");
   return '<div class="todo-card'+(it.overdue?" over":"")+'">'+
     '<div class="tc-top"><button class="tc-check" type="button" data-act="quick" data-action="'+escapeHtml(it.act)+'" data-rid="'+escapeHtml(it.recordId||it.id||"")+'" aria-label="完成"></button>'+
@@ -1939,11 +2243,11 @@ function renderToday(){
 }
 function homeGreeting(){
   var h=new Date().getHours();
-  if(h<6)return "夜深了，老大";
-  if(h<11)return "早上好，老大";
-  if(h<14)return "中午好，老大";
-  if(h<18)return "下午好，老大";
-  return "晚上好，老大";
+  if(h<6)return "夜深了";
+  if(h<11)return "早上好";
+  if(h<14)return "中午好";
+  if(h<18)return "下午好";
+  return "晚上好";
 }
 function homeWeekday(s){
   var p=String(s).split("-"),d=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));
@@ -2105,7 +2409,7 @@ function renderLove(){
   setHtml("loveCountdown",loveCountdownHtml(ann));
   var rows=state.loves.slice(0).sort(function(a,b){return String(fv(b,"日期")).localeCompare(String(fv(a,"日期")));});
   setText("loveCount","共 "+rows.length+" 条 · 待办 "+lovePending()+" 条 · 已完成 "+doneLoves()+" 条");
-  if(!rows.length){setHtml("loveList",'<div class="empty">还没有记录，添加一条约会计划或纪念日吧</div>');return;}
+  if(!rows.length){setHtml("loveList",'<div class="empty">还没有记录，先添加一条吧</div>');return;}
   for(i=0;i<rows.length;i++){
     r=rows[i];var isRepeat=fv(r,"每年重复")===true,done=fv(r,"完成")===true,d=String(fv(r,"日期")||""),over=(!isRepeat&&!done&&d&&d<todayStr());
     h+='<div class="row"><div class="row-main"><div class="row-title">'+escapeHtml(fv(r,"事项"))+' <span class="chip">'+escapeHtml(fv(r,"类型"))+'</span>'+(isRepeat?'<span class="chip">每年</span>':'')+(over?' <span class="badge-overdue">逾期</span>':'')+'</div>'+
@@ -2179,7 +2483,7 @@ function todoAll(){
     out.push({src:"workout",srcName:"健康",text:String(fv(r,"项目"))+" · 补打卡",due:sd,overdue:sd<t,act:"workout_makeup",id:rid(r),label:"补打卡"});
   }
   var cups=waterCups(t);
-  if(cups<state.waterGoal)out.push({src:"workout",srcName:"健康",text:"今天喝水 "+cups+"/"+state.waterGoal+" 杯，还差 "+(state.waterGoal-cups)+" 杯",due:t,overdue:false,act:"water_add",id:"",label:"+1 杯"});
+  if(cups<state.waterGoal)out.push({src:"workout",srcName:"健康",text:"今天喝水 "+cups+"/"+state.waterGoal+" 杯，还差 "+(state.waterGoal-cups)+" 杯",due:t,overdue:false,act:"water_add",id:"",label:"+1 杯",progress:{cur:cups,goal:state.waterGoal}});
   out.sort(function(a,b){return (b.overdue?1:0)-(a.overdue?1:0)||String(a.due||"9999").localeCompare(String(b.due||"9999"));});
   return out;
 }
@@ -2209,41 +2513,271 @@ function insightChannel(){
   for(i=0;i<state.jobs.length;i++){r=state.jobs[i];var c=String(fv(r,"渠道")||"未填写");m[c]=(m[c]||0)+1;}
   return m;
 }
-function renderInsights(){
-  var c=jobStatusCounts(),ch=insightChannel(),i;
-  var h='<div class="ins-grid">';
-  var cells=[
-    {k:"总投递",v:state.jobs.length},{k:"在跟进",v:activeJobs()},
-    {k:"面试数",v:(c["面试中"]||0)+(c["已offer"]||0)+(c["已结束"]||0)},
-    {k:"offer 数",v:c["已offer"]||0},
-    {k:"复盘记录",v:state.reviews.length},
-    {k:"本月支出",v:fmtMoney(monthExpense(curMonth(),"支出"))}
-  ];
-  for(i=0;i<cells.length;i++)h+='<div class="ins-cell"><div class="ins-k">'+cells[i].k+'</div><div class="ins-v">'+escapeHtml(String(cells[i].v))+'</div></div>';
-  h+='</div>';
-  var chh="",k;for(k in ch){if(!ch.hasOwnProperty(k))continue;chh+='<div class="row"><div class="row-main"><div class="row-title">'+escapeHtml(k)+'</div></div><div class="row-amt">'+ch[k]+' 家</div></div>';}
-  if(chh)h+='<div class="divider"></div><div style="font-size:12px;color:var(--tx2);margin-bottom:6px">投递渠道分布</div>'+chh;
-  setHtml("insightStats",h);
-  setText("reviewCount",state.reviews.length+" 条");
-  var rows=state.reviews.slice(0).sort(function(a,b){return String(fv(b,"日期")).localeCompare(String(fv(a,"日期")));});
-  setText("reviewListSub",rows.length+" 条");
-  if(!rows.length){setHtml("reviewList",'<div class="empty">还没有复盘记录，面完趁热记一条</div>');return;}
-  var rh="";
-  for(i=0;i<rows.length;i++){
-    var r=rows[i],res=String(fv(r,"结果")||"待定"),bc=res==="通过"?"badge-pass":(res==="未通过"?"badge-fail":"chip");
-    rh+='<div class="review-card"><div class="review-h"><b>'+escapeHtml(fv(r,"公司"))+' · '+escapeHtml(fv(r,"岗位"))+'</b>'+
-      '<span class="chip">'+escapeHtml(fv(r,"轮次"))+'</span><span class="'+bc+'">'+escapeHtml(res)+'</span>'+
-      '<span class="sub">'+escapeHtml(fv(r,"日期"))+'</span>'+
-      '<span style="margin-left:auto;display:flex;gap:6px">'+
-      '<button class="btn-mini" type="button" data-act="edit" data-kind="review" data-rid="'+escapeHtml(rid(r))+'">编辑</button>'+
-      '<button class="btn-mini danger" type="button" data-act="del" data-kind="review" data-rid="'+escapeHtml(rid(r))+'">删除</button></span></div>'+
-      (fv(r,"面试问题")?'<div class="review-body"><span class="lb">问题：</span>'+escapeHtml(fv(r,"面试问题"))+'</div>':'')+
-      (fv(r,"我的回答")?'<div class="review-body"><span class="lb">我的回答：</span>'+escapeHtml(fv(r,"我的回答"))+'</div>':'')+
-      (fv(r,"改进点")?'<div class="review-body"><span class="lb">改进：</span>'+escapeHtml(fv(r,"改进点"))+'</div>':'')+
-      '</div>';
+function ciCompanies(){
+  var out=[],seen={},i,r,co;
+  for(i=0;i<state.jobs.length;i++){
+    r=state.jobs[i];co=String(fv(r,"公司")||"").replace(/^\s+|\s+$/g,"");
+    if(!co||seen[co])continue;seen[co]=1;out.push(co);
   }
-  setHtml("reviewList",rh);
+  return out;
 }
+function ciMatchNews(co){
+  var out=[],i,r,t,k,c;
+  for(i=0;i<state.news.length;i++){
+    r=state.news[i];t=String(fv(r,"标题")||"");k=String(fv(r,"关键信息")||"");
+    if(t.indexOf(co)>=0||k.indexOf(co)>=0){
+      c=String(fv(r,"分类")||"资讯");
+      out.push({title:t,link:String(fv(r,"原文链接")||""),cat:c,date:String(fv(r,"批次")||fv(r,"发布日期")||""),src:String(fv(r,"信源性质")||"")});
+    }
+  }
+  return out.slice(0,6);
+}
+function renderCompanyIntel(){
+  var box=byId("companyIntel");if(!box)return;
+  var cos=ciCompanies(),h="",i,j,n=0;
+  if(!cos.length){setHtml("companyIntel",'<div class="qb-ci-none">还没投递记录。去「求职」记一家公司，这里会自动对上它的最新动态。</div>');return;}
+  for(i=0;i<cos.length;i++){
+    var matched=ciMatchNews(cos[i]);if(matched.length)n++;
+    h+='<div class="qb-ci-co"><div class="qb-ci-h"><b>'+escapeHtml(cos[i])+'</b><span class="qb-ci-num">'+(matched.length?matched.length+" 条动态":"暂无动态")+'</span></div>';
+    if(!matched.length){h+='<div class="qb-ci-none">资讯里还没看到这家公司的消息</div>';}
+    for(j=0;j<matched.length;j++){
+      var m=matched[j];
+      h+='<div class="qb-ci-item">'+(m.link?'<a href="'+escapeHtml(m.link)+'" target="_blank" rel="noopener">'+escapeHtml(m.title)+'</a>':escapeHtml(m.title))+
+        '<div class="qb-ci-meta">'+escapeHtml(m.cat)+(m.src?" · "+escapeHtml(m.src):"")+(m.date?" · "+escapeHtml(m.date):"")+'</div></div>';
+    }
+    h+='</div>';
+  }
+  setHtml("companyIntel",h);
+  var box2=byId("companyIntel");
+  if(box2&&box2.addEventListener&&!box2._ciBound){box2._ciBound=true;box2.addEventListener("click",function(e){var a=e.target;while(a&&a!==this){if(a.tagName==="A"&&a.getAttribute("href"))return;a=a.parentNode;}});}
+}
+var qbCurrent=null;
+function qbStars(n){var h="",i;for(i=1;i<=5;i++)h+='<span class="qb-star'+(i<=n?" on":"")+'" data-act="qb_star" data-rid="" data-n="'+i+'" title="'+i+' 星">★</span>';return h;}
+function renderInsights(){
+  var rows=state.reviews.slice(0).sort(function(a,b){
+    var ma=fn(a,"掌握度"),mb=fn(b,"掌握度");if(ma!==mb)return ma-mb;
+    return String(fv(b,"日期")).localeCompare(String(fv(a,"日期")));
+  });
+  if(!rows.length){setHtml("reviewList",'<div class="qb-empty">题库还是空的。点上面「+ 加题」录一道——面完趁热记，比写八股文有用。</div>');renderCompanyIntel();return;}
+  var h="",i,r;
+  for(i=0;i<rows.length;i++){
+    r=rows[i];var q=String(fv(r,"面试问题")||"(未填问题)"),co=String(fv(r,"公司")||""),ro=String(fv(r,"岗位")||"");
+    var kp=String(fv(r,"知识点")||""),star=fn(r,"掌握度"),res=String(fv(r,"结果")||"");
+    var id=escapeHtml(rid(r));
+    h+='<div class="qb-card"><div class="qb-card-h"><div class="qb-card-q">'+escapeHtml(q)+'</div>'+
+       '<button class="btn-mini" type="button" data-act="qb_open" data-rid="'+id+'">展开</button></div>'+
+       '<div class="qb-tags">'+(kp?'<span class="qb-tag kp">'+escapeHtml(kp)+'</span>':'')+
+       (co?'<span class="qb-tag">'+escapeHtml(co)+'</span>':'')+(ro?'<span class="qb-tag">'+escapeHtml(ro)+'</span>':'')+
+       (res&&res!=="待定"?'<span class="qb-tag">'+escapeHtml(res)+'</span>':'')+(String(fv(r,"来源")||'')==='面经调研'?'<span class="qb-tag kp">面经</span>':'')+'</div>'+
+       '<div class="qb-stars">'+qbStars(star).replace(/data-rid=""/g,'data-rid="'+id+'"')+
+       '<span class="qb-star-lb">'+(star?star+" / 5":"点星标记掌握度")+'</span></div>'+
+       '<div class="qb-card-body">'+
+       (fv(r,"我的回答")?'<div><span class="lb">我的回答：</span>'+escapeHtml(fv(r,"我的回答"))+'</div>':'')+
+       (fv(r,"改进点")?'<div style="margin-top:6px"><span class="lb">改进：</span>'+escapeHtml(fv(r,"改进点"))+'</div>':'')+
+       '<div class="qb-card-acts"><button class="btn-mini" type="button" data-act="edit" data-kind="review" data-rid="'+id+'">编辑</button>'+
+       '<button class="btn-mini danger" type="button" data-act="del" data-kind="review" data-rid="'+id+'">删除</button></div></div></div>';
+  }
+  setHtml("reviewList",h);
+  renderCompanyIntel();
+}
+var qbProgTimer=null,qbPollTimer=null;
+function qbProgTs(key){
+  try{
+    var k="wb_lifedesk_prog_"+key,raw=localStorage.getItem(k);
+    if(raw&&Number(raw)>0)return Number(raw);
+    var t=Date.now();localStorage.setItem(k,String(t));return t;
+  }catch(e){return Date.now();}
+}
+function qbProgHtml(steps,note,key){
+  var ts=qbProgTs(key||"drill_default"),h='<div class="qb-prog" data-ts="'+ts+'"><div class="qb-prog-steps">',i;
+  for(i=0;i<steps.length;i++)h+='<div class="qb-step'+(i===0?" now":"")+'"><span class="qb-step-dot">'+(i+1)+'</span><span class="qb-step-lb">'+steps[i]+'</span></div>';
+  h+='</div><div class="qb-prog-bar"><i></i></div>';
+  if(note)h+='<div class="qb-prog-note">'+note+'</div>';
+  return h+'</div>';
+}
+/* 单向推进：0-8s 已提交 / 8-25s 理解中 / 25-60s 生成中 / 60s 后停在等待态，绝不回跳 */
+function qbProgPaint(){
+  var now=Date.now(),nodes=document.querySelectorAll(".qb-prog"),i,j;
+  for(i=0;i<nodes.length;i++){
+    var n=nodes[i],steps=n.querySelectorAll(".qb-step"),len=steps.length;
+    if(!len)continue;
+    var ts=Number(n.getAttribute("data-ts")||now),el=now-ts;
+    var cur=el<8000?0:(el<25000?1:(el<60000?2:len-1));
+    for(j=0;j<len;j++){
+      steps[j].className="qb-step "+(j<cur?"done":(j===cur?"now":""));
+      var dot=steps[j].querySelector(".qb-step-dot");
+      if(dot)dot.textContent=j<cur?"✓":String(j+1);
+    }
+    var bar=n.querySelector(".qb-prog-bar i");
+    if(bar)bar.style.width=Math.round((cur+1)/len*100)+"%";
+  }
+}
+function qbProgStart(){
+  qbProgPaint();
+  if(qbProgTimer)return;
+  qbProgTimer=setInterval(function(){if(state.tab==="insights")qbProgPaint();},3000);
+}
+function qbPollStart(){
+  if(qbPollTimer)return;
+  qbPollTimer=setInterval(function(){
+    if(state.tab!=="insights"||!db||state.offline)return;
+    loadDrills();
+  },15000);
+}
+var mockCur=null,mockRecog=null,mockListening=false;
+function mockSpeak(text){
+  try{
+    if(!window.speechSynthesis)return;
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(String(text||""));
+    u.lang="zh-CN";u.rate=0.95;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function mockStart(pick){
+  var pool=state.reviews.slice(0);
+  if(!pool.length){showToast("题库还是空的，先手动加一道题");return;}
+  var low=pool.filter(function(r){return fn(r,"掌握度")<4;});if(low.length)pool=low;
+  mockCur=pick||pool[Math.floor(Math.random()*pool.length)];
+  var q=String(fv(mockCur,"面试问题")||""),kp=String(fv(mockCur,"知识点")||""),co=String(fv(mockCur,"公司")||"");
+  var h='<div class="qb-mock-q">'+escapeHtml(q)+'</div><div class="qb-mock-meta">'+
+    (co?"来自 "+escapeHtml(co)+" · ":"")+(kp?"知识点："+escapeHtml(kp)+" · ":"")+"请口头回答，说完点提交</div>"+
+    '<button class="qb-mic" type="button" id="mockMic"><span class="qb-mic-dot"></span><span>语音输入</span></button>'+
+    '<button class="btn-mini" type="button" id="mockWebVoice" style="margin-left:8px">试浏览器语音</button>'+
+    '<div class="qb-live" id="mockLive"></div>'+
+    '<textarea class="qb-mock-answer" id="mockAnswer" placeholder="也可以直接在这里打字回答"></textarea>'+
+    '<div class="qb-mock-acts"><button class="btn-primary" type="button" id="mockSubmit">提交答案，等 AI 改进</button>'+
+    '<button class="btn-mini" type="button" id="mockListen">再念一遍</button></div>';
+  setHtml("mockArea",h);
+  mockSpeak("请回答面试题："+q);
+  var mic=byId("mockMic");if(mic)mic.addEventListener("click",mockVoiceAssist);
+  var wv=byId("mockWebVoice");if(wv)wv.addEventListener("click",mockVoiceToggle);
+  var sub=byId("mockSubmit");if(sub)sub.addEventListener("click",submitDrill);
+  var lis=byId("mockListen");if(lis)lis.addEventListener("click",function(){mockSpeak(String(fv(mockCur,"面试问题")||""));});
+}
+function mockVoiceAssist(){
+  var ta=byId("mockAnswer"),lv=byId("mockLive");
+  var msg="点下方输入框，再点手机输入法键盘上的麦克风说话，文字会自动填进来";
+  if(lv)lv.textContent=msg;showToast(msg);
+  if(ta){if(ta.focus)ta.focus();try{ta.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}}
+}
+function mockVoiceToggle(){if(mockListening)mockVoiceStop();else mockVoiceStart();}
+function mockVoiceStart(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var ta=byId("mockAnswer"),lv=byId("mockLive");
+  if(!SR){
+    var msg="当前浏览器不支持网页语音识别，请点下方输入框用系统输入法麦克风";
+    if(lv)lv.textContent=msg;showToast(msg);
+    if(ta&&ta.focus)ta.focus();
+    return;
+  }
+  if(mockRecog){try{mockRecog.abort();}catch(e){}mockRecog=null;}
+  try{mockRecog=new SR();}catch(e){mockRecog=null;}
+  if(!mockRecog){showToast("语音识别启动失败，请用打字");return;}
+  var base=String(ta&&ta.value||"").replace(/\s+$/g,""),fin="";
+  mockRecog.lang="zh-CN";mockRecog.interimResults=true;mockRecog.continuous=true;
+  mockRecog.onresult=function(e){
+    var finalTx="",interim="",i;
+    for(i=0;i<e.results.length;i++){
+      if(e.results[i].isFinal)finalTx+=e.results[i][0].transcript;
+      else interim+=e.results[i][0].transcript;
+    }
+    fin=finalTx;
+    setV("mockAnswer",(base?base+" ":"")+finalTx+interim);
+    if(lv)lv.textContent=finalTx||interim?"正在识别："+finalTx+interim:"正在听…请说话";
+  };
+  mockRecog.onerror=function(e){
+    mockListening=false;mockBtn(false);
+    var er=e&&e.error?e.error:"";
+    var msg=er==="not-allowed"?"浏览器没给麦克风权限，请用左边「语音输入」走输入法麦克风":(er==="no-speech"?"没听到声音，再点一次试试":(er==="audio-capture"?"找不到麦克风，请用输入法麦克风":"语音识别出错，请改用打字"));
+    if(lv)lv.textContent=msg;showToast(msg);
+  };
+  mockRecog.onend=function(){mockListening=false;mockBtn(false);};
+  try{
+    mockRecog.start();mockListening=true;mockBtn(true);
+    if(lv)lv.textContent="正在听…说完点「结束说话」";
+  }catch(e){
+    mockListening=false;mockBtn(false);
+    if(lv)lv.textContent="语音启动失败，请改用打字";
+    showToast("语音启动失败，请用打字");
+  }
+}
+function mockVoiceStop(){
+  if(mockRecog&&mockListening){try{mockRecog.stop();}catch(e){}}
+  mockListening=false;mockBtn(false);
+  var lv=byId("mockLive");if(lv&&lv.textContent.indexOf("正在识别")===0)lv.textContent="已识别，检查下方文字后提交";
+}
+function mockBtn(on){
+  var b=byId("mockWebVoice");if(!b)return;
+  b.textContent=on?"结束语音":"试浏览器语音";
+}
+function submitDrill(){
+  if(!mockCur){showToast("先开始模拟面试");return;}
+  mockVoiceStop();
+  var ans=String(byId("mockAnswer").value||"").replace(/^\s+|\s+$/g,"");
+  if(!ans){showToast("请先回答（打字或语音）");return;}
+  if(!db){showToast("当前离线，无法提交");return;}
+  var btn=byId("mockSubmit");if(btn)btn.disabled=true;
+  var r={_id:"tmp_drill_"+Date.now(),"日期":todayStr(),"题目":String(fv(mockCur,"面试问题")||""),"公司":String(fv(mockCur,"公司")||""),"岗位":String(fv(mockCur,"岗位")||""),"我的回答":ans,"状态":"待分析","评分":0};
+  state.drills.unshift(r);
+  renderDrills();
+  setHtml("mockArea",'<div class="qb-empty">答案已提交，AI 正在分析：</div>'+
+    qbProgHtml(["已提交","理解答案","对照岗位","生成改进建议"],"后台每小时处理一轮，完成后自动显示建议","drill_new_"+Date.now()));
+  qbProgPaint();qbProgStart();
+  db.addRecord({databaseId:DB_DRILL,properties:{
+    "日期":{text:todayStr()},"题目":{text:String(fv(mockCur,"面试问题")||"")},
+    "公司":{text:String(fv(mockCur,"公司")||"")},"岗位":{text:String(fv(mockCur,"岗位")||"")},
+    "我的回答":{text:ans},"状态":{select:"待分析"},"评分":{number:0},
+    "亮点":{text:""},"不足":{text:""},"改进答案":{text:""},"追问":{text:""}
+  }}).then(function(){
+    if(btn)btn.disabled=false;
+    showToast("答案已提交，AI 正在生成改进建议");
+    loadDrills();
+  }).catch(function(err){if(btn)btn.disabled=false;showToast("提交失败："+(err&&err.message?err.message:"请重试"));loadDrills();});
+}
+function renderDrills(){
+  var box=byId("drillList");if(!box)return;
+  var rows=state.drills.slice(0).sort(function(a,b){return String(fv(b,"日期")).localeCompare(String(fv(a,"日期")));});
+  if(!rows.length){setHtml("drillList",'<div class="qb-empty">还没有演练。点上面「开始模拟」，让面试官念题练一练。</div>');return;}
+  var h="",i;
+  for(i=0;i<rows.length&&i<12;i++){
+    var r=rows[i],q=String(fv(r,"题目")||""),ans=String(fv(r,"我的回答")||"");
+    var st=String(fv(r,"状态")||"待分析"),sc=fn(r,"评分"),co=String(fv(r,"公司")||"");
+    h+='<div class="qb-drill"><div class="qb-drill-h"><div class="qb-drill-q">'+escapeHtml(q)+'</div>'+
+      (sc>0?'<span class="qb-score">'+sc+' 分</span>':'')+'</div>'+
+      '<div class="qb-mock-meta">'+(co?escapeHtml(co)+" · ":"")+escapeHtml(String(fv(r,"日期")||""))+' <span class="qb-drill-tag">'+escapeHtml(st)+'</span></div>'+
+      '<div class="qb-drill-sec"><span class="lb">我的回答：</span>'+escapeHtml(ans.length>100?ans.slice(0,100)+"…":ans)+'</div>';
+    if(st==="已分析"){
+      h+=(fv(r,"亮点")?'<div class="qb-drill-sec good"><span class="lb">亮点：</span>'+escapeHtml(fv(r,"亮点"))+'</div>':'')+
+         (fv(r,"不足")?'<div class="qb-drill-sec bad"><span class="lb">不足：</span>'+escapeHtml(fv(r,"不足"))+'</div>':'')+
+         (fv(r,"改进答案")?'<div class="qb-drill-sec"><span class="lb">改进答案：</span>'+escapeHtml(fv(r,"改进答案"))+'</div>':'')+
+         (fv(r,"追问")?'<div class="qb-drill-sec"><span class="lb">面试官可能追问：</span>'+escapeHtml(fv(r,"追问"))+'</div>':'')+
+         '<button class="btn-mini" type="button" data-act="drill_speak" data-rid="'+escapeHtml(rid(r))+'">朗读建议</button>';
+    }else{
+      h+='<div class="qb-drill-prog">'+qbProgHtml(["已提交","理解答案","对照岗位","生成改进建议"],"后台每小时处理一轮，完成后自动显示建议","drill_"+escapeHtml(rid(r)))+'</div>';
+    }
+    h+='</div>';
+  }
+  setHtml("drillList",h);
+}
+function qbDraw(){
+  var rows=state.reviews.slice(0);if(!rows.length){showToast("题库还是空的，先加一道题");return;}
+  var pool=rows.filter(function(r){return fn(r,"掌握度")<4;});if(!pool.length)pool=rows;
+  qbCurrent=pool[Math.floor(Math.random()*pool.length)];
+  var q=String(fv(qbCurrent,"面试问题")||"(未填问题)"),kp=String(fv(qbCurrent,"知识点")||"");
+  var h='<div class="qb-draw-q">'+escapeHtml(q)+'</div><div class="qb-draw-meta">'+(kp?'知识点：'+escapeHtml(kp)+' · ':'')+'先自己答一遍，再看答案</div>'+
+    '<div class="qb-draw-act"><button class="btn-mini" type="button" id="qbReveal">看答案</button><button class="btn-mini" type="button" id="qbSkip">换一题</button></div>';
+  setHtml("qbDrawCard",h);
+  var rv=byId("qbReveal");if(rv&&rv.addEventListener)rv.addEventListener("click",function(){
+    var r=qbCurrent;if(!r)return;
+    var a=String(fv(r,"我的回答")||""),im=String(fv(r,"改进点")||"");
+    setHtml("qbDrawCard",byId("qbDrawCard").innerHTML+'<div class="qb-reveal">'+
+      (a?'<div><span class="lb">答案：</span>'+escapeHtml(a)+'</div>':'<div>这题还没写答案</div>')+
+      (im?'<div style="margin-top:6px"><span class="lb">改进：</span>'+escapeHtml(im)+'</div>':'')+'</div>');
+  });
+  var sk=byId("qbSkip");if(sk&&sk.addEventListener)sk.addEventListener("click",qbDraw);
+}
+
 function upcomingInterviews(){
   var t=todayStr(),out=[],i;
   for(i=0;i<state.jobs.length;i++){
@@ -2264,16 +2798,18 @@ function updateTab(){
   for(i=0;i<ps.length;i++)ps[i].hidden=(ps[i].id!=="panel-"+state.tab);
 }
 function refreshAll(){
-  renderToday();renderOverview();renderExpense();renderJob();renderWorkout();renderWater();renderHealthCal();renderNews();renderPlan();renderTodo();renderInsights();renderJobFunnel();renderBackupTip();updateTab();
+  renderToday();renderOverview();renderExpense();renderJob();renderWorkout();renderWater();renderHealthCal();renderNews();renderPlan();renderTodo();renderInsights();renderJobFunnel();renderBackupTip();updateTab();loadBriefs();loadDrills();qbProgStart();qbPollStart();
 }
 function refreshAfter(kind){
   renderToday();renderOverview();renderBackupTip();
   if(kind==="expense")renderExpense();
-  else if(kind==="workout"){renderWorkout();renderWater();renderHealthCal();renderHomeCal();}
+  else if(kind==="workout"){renderWorkout();renderWater();renderHealthCal();renderHomeCal();renderTodo();}
   else if(kind==="news")renderNews();
+  else if(kind==="brief")loadBriefs();
+  else if(kind==="drill")loadDrills();
   else if(kind==="plan"){renderPlan();renderTodo();renderHomeHead();renderHomeGauge();}
   else if(kind==="review")renderInsights();
-  else if(kind==="job"){renderJob();renderJobFunnel();renderTodo();renderInsights();renderHomeHead();}
+  else if(kind==="job"){renderJob();renderJobFunnel();renderTodo();renderInsights();renderHomeHead();renderCompanyIntel();}
   else if(kind==="expense")renderExpense();
 }
 
@@ -2286,16 +2822,21 @@ function onWoCatChange(){
 }
 /* ---------- 表单 ---------- */
 function closeNav(){try{if(document.body&&document.body.classList)document.body.classList.remove("nav-open");var nt=byId("navToggle");if(nt)nt.setAttribute("aria-expanded","false");}catch(e){}}
-function switchTab(t){state.tab=t;updateTab();closeNav();}
+function switchTab(t){state.tab=t;updateTab();closeNav();if(t==="insights"){qbProgStart();loadDrills();}}
 function findRecord(kind,id){
   var arr=kind==="expense"?state.expenses:(kind==="job"?state.jobs:(kind==="workout"?state.workouts:(kind==="review"?state.reviews:state.loves)));
   for(var i=0;i<arr.length;i++)if(rid(arr[i])===id)return arr[i];return null;
+}
+function syncCatPills(){
+  var ep=byId("exCatPicker");if(!ep)return;
+  var cur=v("exCat"),bs=ep.querySelectorAll(".cat-pill");
+  for(var i=0;i<bs.length;i++)bs[i].classList.toggle("on",bs[i].getAttribute("data-cat")===cur);
 }
 function resetForm(kind){
   editing[kind]=null;
   if(kind==="expense"){
     setV("exDate",todayStr());setV("exItem","");setV("exCat","吃饭");setV("exType","支出");setV("exAmount","");setV("exNote","");
-    setText("exTitle","记一笔");setText("exSave","保存这笔");byId("exCancel").hidden=true;
+    setText("exTitle","记一笔");setText("exSave","保存这笔");byId("exCancel").hidden=true;syncCatPills();
   }else if(kind==="job"){
     setV("jbCompany","");setV("jbRole","");setV("jbType","全职");setV("jbCity","");setV("jbDate",todayStr());setV("jbStatus","待投递");
     setText("jbTitle","新增投递");setText("jbSave","保存记录");byId("jbCancel").hidden=true;
@@ -2305,7 +2846,7 @@ function resetForm(kind){
   }else if(kind==="review"){
     setV("rvCompany","");setV("rvRole","");setV("rvRound","一面");setV("rvDate",todayStr());
     setV("rvQ","");setV("rvA","");setV("rvImprove","");setV("rvResult","待定");setV("rvNote","");
-    setText("reviewTitle","面试复盘");setText("rvSave","保存复盘");if(byId("rvCancel"))byId("rvCancel").hidden=true;
+    setText("reviewTitle","录一道题");setText("rvSave","保存题目");if(byId("rvCancel"))byId("rvCancel").hidden=true;
   }
 }
 function fillForm(kind,id){
@@ -2314,12 +2855,12 @@ function fillForm(kind,id){
     editing.review=id;
     setV("rvCompany",fv(r,"公司"));setV("rvRole",fv(r,"岗位"));setV("rvRound",fv(r,"轮次"));setV("rvDate",fv(r,"日期"));
     setV("rvQ",fv(r,"面试问题"));setV("rvA",fv(r,"我的回答"));setV("rvImprove",fv(r,"改进点"));setV("rvResult",fv(r,"结果"));setV("rvNote",fv(r,"备注"));
-    setText("reviewTitle","编辑复盘");setText("rvSave","保存修改");byId("rvCancel").hidden=false;
+    setText("reviewTitle","编辑题目");setText("rvSave","保存修改");byId("rvCancel").hidden=false;
     switchTab("insights");showToast("已载入表单，修改后点保存");focusForm("reviewTitle");return;
   }
   editing[kind]=id;
   if(kind==="expense"){
-    setV("exDate",fv(r,"日期"));setV("exItem",fv(r,"项目"));setV("exCat",fv(r,"分类"));setV("exType",fv(r,"收支"));setV("exAmount",fn(r,"金额"));setV("exNote",fv(r,"备注"));
+    setV("exDate",fv(r,"日期"));setV("exItem",fv(r,"项目"));setV("exCat",fv(r,"分类"));setV("exType",fv(r,"收支"));setV("exAmount",fn(r,"金额"));setV("exNote",fv(r,"备注"));syncCatPills();
     setText("exTitle","编辑这笔");setText("exSave","保存修改");byId("exCancel").hidden=false;
   }else if(kind==="job"){
     setV("jbCompany",fv(r,"公司"));setV("jbRole",fv(r,"岗位"));setV("jbType",fv(r,"工作类型")||"全职");setV("jbCity",fv(r,"城市"));setV("jbDate",fv(r,"投递日期"));setV("jbStatus",fv(r,"状态"));
@@ -2359,10 +2900,12 @@ function submitForm(kind,btnId){
       props={"日期":{text:v("woDate")||todayStr()},"类别":{select:"运动"},"项目":{select:v("woItem")},"时长分钟":{number:mins},"强度":{select:v("woLevel")},"杯数":{number:0},"完成":{checkbox:done},"备注":{text:v("woNote")}};
     }
   }else if(kind==="review"){
-    var co=v("rvCompany").replace(/^\s+|\s+$/g,"");if(!co){showToast("请填写公司");return;}
-    props={"公司":{text:co},"岗位":{text:v("rvRole")},"轮次":{select:v("rvRound")},"日期":{text:v("rvDate")||todayStr()},"面试问题":{text:v("rvQ")},"我的回答":{text:v("rvA")},"改进点":{text:v("rvImprove")},"结果":{select:v("rvResult")},"备注":{text:v("rvNote")}};
+    var qq=v("rvQ").replace(/^\s+|\s+$/g,"");if(!qq){showToast("请填写面试问题");return;}
+    var ex=editing.review?findRecord("review",editing.review):null;
+    var kp=ex?String(fv(ex,"知识点")||""):"",mv=ex?fn(ex,"掌握度"):0;
+    props={"公司":{text:v("rvCompany")},"岗位":{text:v("rvRole")},"轮次":{select:v("rvRound")},"日期":{text:v("rvDate")||todayStr()},"面试问题":{text:qq},"我的回答":{text:v("rvA")},"改进点":{text:v("rvImprove")},"结果":{select:v("rvResult")},"备注":{text:v("rvNote")},"知识点":{text:kp},"掌握度":{number:mv}};
   }else{
-    showToast("恋爱板块已移除");return;
+    showToast("该板块已移除");return;
   }
   btn.disabled=true;
   saveRecord(kind,props,editing[kind]).then(function(){resetForm(kind);showToast("已保存");})
@@ -2418,7 +2961,8 @@ function onAction(el){
     if(a==="goto_job"){switchTab("job");return;}
     if(a==="goto_todo"){switchTab("todo");return;}
     if(a==="goto_plan"){switchTab("plan");return;}
-    if(a==="goto_health"||a==="water_add"){if(a==="water_add")quickWater(1);switchTab("workout");return;}
+    if(a==="goto_health"){switchTab("workout");return;}
+    if(a==="water_add"){quickWater(1);return;}
     if(a==="plan_done"){saveRecord("plan",{"完成":{checkbox:true}},id).then(function(){showToast("待办已完成");}).catch(function(err){showToast("操作失败："+err.message);});return;}
     if(a==="job_todo_done"){saveRecord("job",{"待办完成":{checkbox:true}},id).then(function(){showToast("待办已标记完成");}).catch(function(err){showToast("操作失败："+err.message);});return;}
     if(a==="workout_makeup"){p={"完成":{checkbox:true},"日期":{text:todayStr()}};saveRecord("workout",p,id).then(function(){showToast("已补打卡");}).catch(function(err){showToast("操作失败："+err.message);});return;}
@@ -2455,6 +2999,20 @@ function onAction(el){
     var rr=planById(id),od=rr?String(fv(rr,"日期")||""):"",rn=rr?fn(rr,"顺延次数")+1:1;
     var oo=rr&&fv(rr,"原定日期")?String(fv(rr,"原定日期")):od;
     saveRecord("plan",{"日期":{text:todayStr()},"原定日期":{text:oo},"顺延次数":{number:rn}},id).then(function(){showToast("已顺延到今天");}).catch(function(err){showToast("操作失败："+err.message);});return;
+  }
+  if(act==="drill_speak"){
+    var dr=null,di;for(di=0;di<state.drills.length;di++)if(rid(state.drills[di])===id){dr=state.drills[di];break;}
+    if(!dr)return;
+    mockSpeak("亮点："+String(fv(dr,"亮点")||"")+"。不足："+String(fv(dr,"不足")||"")+"。改进答案："+String(fv(dr,"改进答案")||""));
+    return;
+  }
+  if(act==="qb_star"){
+    var n=parseInt(el.getAttribute("data-n"),10)||0;
+    saveRecord("review",{"掌握度":{number:n}},id).then(function(){showToast("掌握度已标为 "+n+" 星");renderInsights();}).catch(function(err){showToast("保存失败："+(err&&err.message?err.message:"请重试"));});return;
+  }
+  if(act==="qb_open"){
+    var card=el.closest?el.closest(".qb-card"):null;if(card){card.className=card.className.indexOf("open")>=0?card.className.replace(/\s*open/,""):card.className+" open";
+      el.textContent=card.className.indexOf("open")>=0?"收起":"展开";}return;
   }
   if(act==="edit"){fillForm(kind,id);return;}
   if(act==="del"){
@@ -2525,7 +3083,7 @@ function exportCsv(){
   showToast("已导出开支 CSV");
 }
 function toProps(kind,r){
-  if(kind==="review")return {"公司":{text:String(fv(r,"公司"))},"岗位":{text:String(fv(r,"岗位"))},"轮次":{select:String(fv(r,"轮次")||"一面")},"日期":{text:String(fv(r,"日期"))},"面试问题":{text:String(fv(r,"面试问题"))},"我的回答":{text:String(fv(r,"我的回答"))},"改进点":{text:String(fv(r,"改进点"))},"结果":{select:String(fv(r,"结果")||"待定")},"备注":{text:String(fv(r,"备注"))}};
+  if(kind==="review")return {"公司":{text:String(fv(r,"公司"))},"岗位":{text:String(fv(r,"岗位"))},"轮次":{select:String(fv(r,"轮次")||"一面")},"日期":{text:String(fv(r,"日期"))},"面试问题":{text:String(fv(r,"面试问题"))},"我的回答":{text:String(fv(r,"我的回答"))},"改进点":{text:String(fv(r,"改进点"))},"结果":{select:String(fv(r,"结果")||"待定")},"备注":{text:String(fv(r,"备注"))},"知识点":{text:String(fv(r,"知识点")||"")},"掌握度":{number:fn(r,"掌握度")}};
   if(kind==="plan")return {"层级":{select:String(fv(r,"层级")||"每日待办")},"标题":{text:String(fv(r,"标题"))},"父标题":{text:String(fv(r,"父标题"))},"月份":{text:String(fv(r,"月份"))},"周次":{text:String(fv(r,"周次"))},"日期":{text:String(fv(r,"日期"))},"原定日期":{text:String(fv(r,"原定日期"))},"优先级":{select:String(fv(r,"优先级")||"中")},"完成":{checkbox:fv(r,"完成")===true},"顺延次数":{number:fn(r,"顺延次数")},"备注":{text:String(fv(r,"备注"))}};
   if(kind==="expense")return {"日期":{text:String(fv(r,"日期"))},"项目":{text:String(fv(r,"项目"))},"分类":{select:String(fv(r,"分类")||"其他")},"收支":{select:String(fv(r,"收支")||"支出")},"金额":{currency:fn(r,"金额")},"备注":{text:String(fv(r,"备注"))}};
   if(kind==="job")return {"公司":{text:String(fv(r,"公司"))},"岗位":{text:String(fv(r,"岗位"))},"投递日期":{text:String(fv(r,"投递日期"))},"状态":{select:String(fv(r,"状态")||"待投递")},"关键日期":{text:String(fv(r,"关键日期"))},"下一步":{text:String(fv(r,"下一步"))},"待办截止日":{text:String(fv(r,"待办截止日"))},"待办完成":{checkbox:fv(r,"待办完成")===true},"薪资范围":{text:String(fv(r,"薪资范围"))},"城市":{text:String(fv(r,"城市"))},"渠道":{select:String(fv(r,"渠道")||"其他")},"内推人":{text:String(fv(r,"内推人"))},"备注":{text:String(fv(r,"备注"))}};
@@ -3155,6 +3713,10 @@ function bindStatic(){
     try{var op=document.body.classList.toggle("nav-open");nt.setAttribute("aria-expanded",op?"true":"false");}catch(e){}
   });
   var nm=byId("navMask");if(nm)nm.addEventListener("click",closeNav);
+  var ep=byId("exCatPicker");if(ep)ep.addEventListener("click",function(e){
+    var t=e.target;while(t&&t!==this){var c=t.getAttribute&&t.getAttribute("data-cat");if(c){setV("exCat",c);syncCatPills();return;}t=t.parentNode;}
+  });
+  var exSel=byId("exCat");if(exSel)exSel.addEventListener("change",syncCatPills);
   byId("btnExport").addEventListener("click",exportJson);
   byId("btnExportCsv").addEventListener("click",exportCsv);
   byId("btnExportMd").addEventListener("click",exportMd);
@@ -3170,7 +3732,10 @@ function bindStatic(){
   byId("pwSave").addEventListener("click",function(){planAdd("周任务");});
   byId("pdSave").addEventListener("click",function(){planAdd("每日待办");});
   byId("btnNewsRefresh").addEventListener("click",newsRefresh);
-  byId("newsFilters").addEventListener("click",function(e){var t=e.target;while(t&&t!==this){var c=t.getAttribute&&t.getAttribute("data-news-cat");if(c){newsSetFilter(c);return;}t=t.parentNode;}});
+  byId("newsFilters").addEventListener("click",function(e){var t=e.target;while(t&&t!==this){
+    var sc=t.getAttribute&&t.getAttribute("data-news-src");if(sc){newsSetSrcFilter(sc);return;}
+    var c=t.getAttribute&&t.getAttribute("data-news-cat");if(c){newsSetFilter(c);return;}
+    t=t.parentNode;}});
   byId("btnImport").addEventListener("click",function(){byId("fileImport").click();});
   byId("fileImport").addEventListener("change",function(e){var f=e.target.files&&e.target.files[0];if(f)importJson(f);e.target.value="";});
   byId("btnClear").addEventListener("click",clearAll);
@@ -3179,6 +3744,10 @@ function bindStatic(){
   byId("jbSave").addEventListener("click",function(){submitForm("job","jbSave");});
   if(byId("jbBatchSave"))byId("jbBatchSave").addEventListener("click",batchAddJobs);
   if(byId("jbBatchClear"))byId("jbBatchClear").addEventListener("click",function(){setV("jbBatch","");});
+  var qbDrawBtn=byId("qbDraw");if(qbDrawBtn)qbDrawBtn.addEventListener("click",qbDraw);
+  var mockBtn=byId("mockStart");if(mockBtn)mockBtn.addEventListener("click",function(){mockStart();});
+  var mockSkipBtn=byId("mockSkip");if(mockSkipBtn)mockSkipBtn.addEventListener("click",function(){mockStart();});
+  var qbTog=byId("qbToggleAdd");if(qbTog)qbTog.addEventListener("click",function(){var w=byId("qbAddWrap");if(w)w.open=!w.open;});
   if(byId("rvSave"))byId("rvSave").addEventListener("click",function(){submitForm("review","rvSave");});
   if(byId("rvCancel"))byId("rvCancel").addEventListener("click",function(){resetForm("review");});
   var tf=byId("todoFilters");if(tf)tf.addEventListener("click",function(e){var c=e.target&&e.target.getAttribute&&e.target.getAttribute("data-todo-filter");if(c){todoFilter=c;renderTodo();}});
@@ -3191,7 +3760,7 @@ function bindStatic(){
   byId("confirmOk").addEventListener("click",function(){var cb=confirmCb;closeConfirm();if(cb)cb();});
 }
 function bindDelegates(){
-  var ids=["todayList","expenseList","jobList","workoutList","calSelList","pgList","pwList","pdList","todoList","reviewList"],i;
+  var ids=["todayList","expenseList","jobList","workoutList","calSelList","pgList","pwList","pdList","todoList","reviewList","qbDrawCard","drillList"],i;
   for(i=0;i<ids.length;i++){
     (function(id){var el=byId(id);if(el)el.addEventListener("click",function(e){
       var t=closestAct(e.target);if(!t)return;

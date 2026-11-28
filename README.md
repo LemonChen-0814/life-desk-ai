@@ -1,19 +1,28 @@
 # 我的生活台 · Life Desk AI
 
-> 一个从「个人效率工具」演进为「AI 应用工程实践」的作品集。22 期真实用户反馈迭代、8 个板块、6 张绑定表，包含 **LLM 混合路由随手记** 与 **Dify 资讯追踪工作流**。
+> 一个从「个人效率工具」演进为「AI 应用工程实践」的作品集。**30 期真实使用反馈迭代**、8 个板块、10 张绑定表，包含 **LLM 混合路由随手记** 与 **Dify 资讯追踪工作流**。
 >
 > 面向岗位：AI 应用开发 / AI 全栈 / AI 产品。
 
 ---
 
-## 在线体验（无需安装）
+## 在线体验与界面截图
 
 | 入口 | 说明 |
 |---|---|
 | **[工作台前端](https://workbuddy.link/p/fQw5RZ2BEeHz4DrhzUh1Fe)** | 打开即可用；随手记说一句话 → AI 自动归类并抽取字段 → 确认后写入。读写数据需登录 WorkBuddy 账号。 |
-| **智能解析 API** | `POST https://life-desk-llm.app.workbuddy.host/api/parse?sharecode=FCJM2R3WOU`，Body `{"text":"昨天在美团点外卖花了38块5"}`。已部署在公网 HTTPS，Function Calling + 字段白名单，可直接 curl 验证。 |
+| **智能解析 API** | `POST https://life-desk-llm.app.workbuddy.host/api/parse?sharecode=FCJM2R3WOU`，Body `{"text":"昨天在美团点外卖花了38块5"}`。公网 HTTPS，Function Calling + 字段白名单，可直接 curl 验证。 |
+| **[界面截图导览](docs/screenshots/)** | 8 张主要界面截图，数据全部为示例，替代演示视频，1 分钟看完产品结构。 |
 
-> 演示视频见 [`docs/demo-script.md`](docs/demo-script.md)（1 分钟分镜脚本，含逐句解说词）。
+**首页预览：**
+
+![首页总览](docs/screenshots/01-home.png)
+
+**随手记（技术核心）：**
+
+![随手记面板](docs/screenshots/02-chat.png)
+
+> 截图中的公司、金额、面试题均为示例数据，不含真实个人信息。
 
 ### 本地一键启动后端（Docker）
 
@@ -32,7 +41,7 @@ curl http://localhost:8000/api/health
 
 ## 1. 问题
 
-求职期间信息散在多个地方：开支、投递、健康打卡、行业动态、待办、计划、面试复盘各用一个工具，切换成本高；想「说一句话就记下」又只能靠关键词规则，长句和歧义句经常理解错；行业资讯靠手动刷，重复且跟不上。
+求职期间信息散在多个地方：开支、投递、健康打卡、行业动态、待办、计划、面试准备各用一个工具，切换成本高；想「说一句话就记下」又只能靠关键词规则，长句和歧义句经常理解错；行业资讯靠手动刷，重复且跟不上。
 
 三个具体问题：
 
@@ -42,7 +51,7 @@ curl http://localhost:8000/api/health
 
 ## 2. 方案
 
-按「不推翻已有 22 期数据、不破坏 126 项回归测试、不把密钥写进前端」三条硬约束改造：
+按「不推翻已有数据、不破坏回归测试、不把密钥写进前端」三条硬约束改造：
 
 | 模块 | 做法 | 解决什么 |
 |---|---|---|
@@ -50,7 +59,7 @@ curl http://localhost:8000/api/health
 | **Dify 资讯工作流** | 9 节点：开始 → 去重 → 打分 → 阈值过滤 → 条件分支 → 摘要 → 输出治理 → 结束 | 去重、打分、推送闭环，模型输出治理 |
 | **工程化** | FastAPI 后端 + 字段白名单 + 50 条评测集 | 把 LLM 调用、Prompt、校验、评测变成可展示的工程证据 |
 
-设计边界：**后端只负责理解，不负责写库**。写库仍走前端 `chatConfirm() → saveRecord()`，所以 22 期数据和原有回归测试零风险。
+设计边界：**后端只负责理解，不负责写库**。写库仍走前端 `chatConfirm() → saveRecord()`，所以原有数据和回归测试零风险。
 
 ## 3. 架构
 
@@ -58,12 +67,12 @@ curl http://localhost:8000/api/health
 
 ```
 浏览器（单文件 HTML，零构建）
-  ├─ 8 个板块 UI ──────────────→ WorkBuddy 资料库 SDK ─→ 6 张绑定表
-  ├─ 随手记 ─→ 规则守门 ─→ [可选] 本地 FastAPI ─→ DeepSeek API
+  ├─ 8 个板块 UI ──────────────→ WorkBuddy 资料库 SDK ─→ 10 张绑定表
+  ├─ 随手记 ─→ 规则守门 ─→ 公网 HTTPS FastAPI ─→ DeepSeek API
   │              │                    │
   │              └─ 判不出板块：让用户选，不调模型
   │                                   └─ 超时/异常：静默回退规则引擎
-  └─ 每 4 小时 automation ─→ 资讯表 + 简报推送
+  └─ 定时自动化 ─→ 资讯表 + 每日简报 + 面试演练分析
 ```
 
 ### 目标（阶段 3–4，部分已落地）
@@ -74,20 +83,20 @@ curl http://localhost:8000/api/health
               └─ Dify 工作流：采集 → 去重 → 打分 → 摘要 → 推送 → 回写
 ```
 
-两张架构图见 [`docs/architecture-current.svg`](docs/architecture-current.svg) 与 [`docs/architecture-target.svg`](docs/architecture-target.svg)。
+两张架构图见 [`docs/architecture-current.svg`](docs/architecture-current.svg) 与 [`docs/architecture-target.svg`](docs/architecture-target.svg)，工作台配置脱敏版见 [`docs/工作台档案.md`](docs/工作台档案.md)。
 
 ## 4. 技术栈
 
 | 层 | 技术 | 说明 |
 |---|---|---|
 | 前端 | 原生 HTML / CSS / JavaScript | 单文件、零依赖、零构建；双主题 + 移动端适配 + PWA 添加到主屏幕 |
-| 数据 | WorkBuddy 资料库 SDK | 6 张表 CRUD，乐观写入（点击 1–2 秒延迟 → 即时） |
+| 数据 | WorkBuddy 资料库 SDK | 10 张表 CRUD，乐观写入（点击 1–2 秒延迟 → 即时） |
 | 后端 | Python FastAPI | OpenAI 兼容协议、Function Calling 两轮调用、字段白名单校验 |
 | 模型 | DeepSeek | `deepseek-chat`（评测）、`deepseek-v4-flash`（Dify 工作流） |
 | 工作流 | Dify 1.9.2 社区版 | Docker Compose 自部署，DSL 可导出复现 |
 | 评测 | 50 条测试集 + Node/Python 双脚本 | 分类 / 字段 / 整条全对准确率、P50 / P95 延迟、回退率 |
 
-仓库不含任何密钥：`.env` 被 `.gitignore` 排除，仅提供 `.env.example` 模板。
+仓库不含任何密钥：`.env` 被 `.gitignore` 排除，仅提供 `.env.example` 模板。前端源码中的 `data-sp-database-id` 是 WorkBuddy 平台内部表标识（需页面所有者登录才可访问），不是密钥；对外文档已用占位符表示。
 
 ## 5. 数据（全部实测，非估算）
 
@@ -116,8 +125,8 @@ curl http://localhost:8000/api/health
 
 ### 产品迭代
 
-- 22 期迭代，每期由真实使用反馈驱动（详见 [`docs/工作台档案.md`](docs/工作台档案.md)）。
-- 126 项 UI 回归 + 8 个专项检查全部通过。
+- 30 期迭代，每期由真实使用反馈驱动（摘要见 [`docs/工作台档案.md`](docs/工作台档案.md)）。
+- UI 回归 + 专项检查全部通过，发布态逐项核验。
 - 乐观写入把点击延迟从 1–2 秒降到即时。
 
 ## 6. 怎么跑
@@ -148,13 +157,14 @@ python eval_hybrid.py      # 混合路由实测
 
 ## 7. 已知限制（如实写）
 
-1. **FastAPI 服务未做运行时验证**：环境 pip 无法获取 PyPI 索引，核心 LLM 链路已用标准库直连实测通过；服务层需在你本机装好依赖后按上面命令启动。
-2. **HTTPS 页面会拦截本地 `http://127.0.0.1:8000`**：线上演示需换 HTTPS 后端，或保留规则引擎降级。
-3. **公开链接需 WorkBuddy 账号登录**才能读写数据，因此演示视频是面试官最直接的入口（分镜见 [`docs/demo-script.md`](docs/demo-script.md)）。
+1. **FastAPI 服务未做运行时验证**：环境 pip 无法获取 PyPI 索引，核心 LLM 链路已用标准库直连实测通过；服务层需在本机装好依赖后按上面命令启动。
+2. **HTTPS 页面会拦截本地 `http://127.0.0.1:8000`**：线上演示走公网 HTTPS 后端，本地打开则可用 LLM 解析。
+3. **公开链接需 WorkBuddy 账号登录**才能读写数据，因此[界面截图](docs/screenshots/)是无需登录的展示入口。
 4. **iOS 无 Service Worker**，无法完全离线；弱网 / 首屏有缓存兜底。
 5. **Dify 工作流第 8 步「回写数据表」未接 HTTP 节点**，DSL 里留了位置，是明确的下一步。
 6. **评测集 50 条**，样本量小，只用于方案对比，不代表生产环境效果。
 7. **无用户系统 / 无数据库 / 无并发设计**：定位是个人效率工具，不是多租户产品。
+8. **后台分析受每小时调度粒度限制**：分钟级结果需引入常驻服务，当前用乐观更新 + 轮询改善感知速度。
 
 ---
 
@@ -162,6 +172,7 @@ python eval_hybrid.py      # 混合路由实测
 
 - **为什么引入 AI**：求职场景整条全对 30% → 100%，公司名抽取是规则引擎硬伤。
 - **为什么不用纯 LLM**：无意义输入会硬猜板块，分类 98% → 92%；用规则守门把分类拉回 98%。
-- **怎么证明不是玩具**：50 条评测集、三方案对比、P95 延迟、回退率、Dify DSL 可导出复现。
+- **怎么证明不是玩具**：50 条评测集、三方案对比、P95 延迟、回退率、Dify DSL 可导出复现、8 张真实界面截图。
 - **最值得讲的坑**：`<think>` 导致 `json.loads` 静默失败、工作流状态却是 `succeeded`——两处输出治理解决。
 - **边界要坦诚**：回写节点未接、服务未运行时验证、评测样本小。诚实 + 有路线图比装懂稳。
+- **可视化也讲工程**：进度条语义从「截止紧迫度」纠正为「真实完成度」，逾期改由颜色表达，避免数值撞车。
