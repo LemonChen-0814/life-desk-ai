@@ -12,7 +12,7 @@
 |---|---|
 | **[工作台前端](https://workbuddy.link/p/fQw5RZ2BEeHz4DrhzUh1Fe)** | 打开即可用；随手记说一句话 → AI 自动归类并抽取字段 → 确认后写入。读写数据需登录 WorkBuddy 账号。 |
 | **智能解析 API** | `POST https://life-desk-llm.app.workbuddy.host/api/parse?sharecode=FCJM2R3WOU`，Body `{"text":"昨天在美团点外卖花了38块5"}`。公网 HTTPS，Function Calling + 字段白名单，可直接 curl 验证。 |
-| **[界面截图导览](docs/screenshots/)** | 8 张主要界面截图，数据全部为示例，替代演示视频，1 分钟看完产品结构。 |
+| **[界面截图导览](docs/screenshots/)** | 8 张主要界面截图，数据全部为示例，1 分钟看完产品结构。 |
 
 **首页预览：**
 
