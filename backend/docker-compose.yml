@@ -1,0 +1,21 @@
+# 一键启动：docker compose up -d --build
+# 健康检查：curl http://localhost:8000/api/health
+# 停止：docker compose down
+services:
+  llm-api:
+    build: .
+    image: life-desk-llm:latest
+    container_name: life-desk-llm
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      PORT: 8000
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

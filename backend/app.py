@@ -18,6 +18,7 @@ import time
 from datetime import datetime
 from typing import Any, Optional
 
+import certifi
 import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
@@ -73,7 +74,10 @@ async def _chat(messages: list[dict[str, Any]], tools: list[dict[str, Any]] | No
     if tools:
         payload["tools"] = tools
         payload["tool_choice"] = "auto"
-    async with httpx.AsyncClient(timeout=TIMEOUT) as client:
+    # 证书校验：默认用 certifi 严格校验；仅当部署沙箱的 HTTPS 代理证书不在 CA 包中时，
+    # 才通过 INSECURE_SKIP_VERIFY=1 放宽（该环境无法注入自有 CA）。生产自部署请勿开启。
+    verify_mode = False if os.getenv("INSECURE_SKIP_VERIFY", "") == "1" else certifi.where()
+    async with httpx.AsyncClient(timeout=TIMEOUT, verify=verify_mode) as client:
         resp = await client.post(url, headers=headers, json=payload)
     if resp.status_code != 200:
         raise RuntimeError(f"模型服务返回 {resp.status_code}: {resp.text[:200]}")
@@ -159,9 +163,17 @@ async def parse(req: ParseRequest) -> ParseResponse:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     except httpx.TimeoutException as exc:
         raise HTTPException(status_code=504, detail="模型请求超时") from exc
+    except Exception as exc:
+        # 兜底：任何未预期异常都返回结构化错误，前端可据此回退规则引擎，避免裸 500
+        raise HTTPException(status_code=502, detail=f"解析异常：{type(exc).__name__}: {str(exc)[:180]}") from exc
 
 
 @app.post("/api/rag")
 async def rag_placeholder() -> dict[str, Any]:
     """阶段 3 的知识库问答入口。当前明确返回未实现，不假装可用。"""
     raise HTTPException(status_code=501, detail="RAG 能力将在阶段 3 实现；当前请先看 /api/parse")
+
+# 平台部署入口：python app.py 时直接启动，监听 PORT 并绑定 0.0.0.0
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "3000")))

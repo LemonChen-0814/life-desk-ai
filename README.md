@@ -6,6 +6,30 @@
 
 ---
 
+## 在线体验（无需安装）
+
+| 入口 | 说明 |
+|---|---|
+| **[工作台前端](https://workbuddy.link/p/fQw5RZ2BEeHz4DrhzUh1Fe)** | 打开即可用；随手记说一句话 → AI 自动归类并抽取字段 → 确认后写入。读写数据需登录 WorkBuddy 账号。 |
+| **智能解析 API** | `POST https://life-desk-llm.app.workbuddy.host/api/parse?sharecode=FCJM2R3WOU`，Body `{"text":"昨天在美团点外卖花了38块5"}`。已部署在公网 HTTPS，Function Calling + 字段白名单，可直接 curl 验证。 |
+
+> 演示视频见 [`docs/demo-script.md`](docs/demo-script.md)（1 分钟分镜脚本，含逐句解说词）。
+
+### 本地一键启动后端（Docker）
+
+```bash
+cd backend
+cp .env.example .env        # 填入你自己的 LLM_API_KEY
+docker compose up -d --build
+curl http://localhost:8000/api/health
+```
+
+- `Dockerfile` 用国内 pip 源，`docker-compose.yml` 带健康检查，`restart: unless-stopped`。
+- 实测：`/api/health` 正常，`/api/parse` 经 DeepSeek 返回结构化字段（开支 / 求职 / 健康三板块）。
+- 证书策略：默认严格校验（certifi）；仅云端沙箱代理环境通过 `INSECURE_SKIP_VERIFY=1` 放宽，见 `backend/README.md`。
+
+---
+
 ## 1. 问题
 
 求职期间信息散在多个地方：开支、投递、健康打卡、行业动态、待办、计划、面试复盘各用一个工具，切换成本高；想「说一句话就记下」又只能靠关键词规则，长句和歧义句经常理解错；行业资讯靠手动刷，重复且跟不上。

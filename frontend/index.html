@@ -2588,7 +2588,7 @@ function saveBudget(){
 var CHAT_LS=(typeof LS!=="undefined"?LS:"wb_lifedesk_")+"chat";
 var chatDraft=null,chatRecog=null,chatListening=false;
 /* 路线 B：智能解析开关。后端不可用时本次会话自动停用，页面全程可用。 */
-var LIFE_DESK_LLM_ENDPOINT="http://127.0.0.1:8000";
+var LIFE_DESK_LLM_ENDPOINT="https://life-desk-llm.app.workbuddy.host/api/parse?sharecode=FCJM2R3WOU";
 var LLM_OFF=false;
 function llmOff(){
   if(LLM_OFF)return true;
@@ -2813,11 +2813,11 @@ function chatParseSmart(text,forced,ruleResult){
   /* 混合路由守门：规则完全判不出板块时不调模型，避免对无意义输入硬猜（幻觉抑制） */
   if(!forced&&ruleResult&&!ruleResult.kind)return Promise.resolve(null);
   var ctl=(typeof AbortController==="function")?new AbortController():null;
-  var timer=ctl?setTimeout(function(){ctl.abort();},900):null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},6000):null;
   var opts={method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({text:text,kind_hint:forced||null})};
   if(ctl)opts.signal=ctl.signal;
-  return fetch(LIFE_DESK_LLM_ENDPOINT+"/api/parse",opts)
+  return fetch(LIFE_DESK_LLM_ENDPOINT,opts)
     .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
     .then(function(a){
       if(!a||!a.kind||!CHAT_FIELD_DEFS[a.kind])return null;

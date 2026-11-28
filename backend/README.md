@@ -6,6 +6,19 @@
 
 ## 快速启动
 
+### 方式一：Docker（推荐，一键启动）
+
+```bash
+cd backend
+cp .env.example .env        # 填入你自己的 LLM_API_KEY
+docker compose up -d --build
+curl http://localhost:8000/api/health
+```
+
+`Dockerfile` 配国内 pip 源，`docker-compose.yml` 带健康检查与自动重启。实测 `/api/parse` 可正常返回结构化字段。
+
+### 方式二：本地 Python
+
 ```bash
 cd backend
 python -m venv .venv
@@ -21,7 +34,9 @@ uvicorn app:app --host 127.0.0.1 --port 8000
 
 配置：复制 `.env.example` 为 `.env`，填入 `LLM_API_KEY`。默认走 DeepSeek 的 OpenAI 兼容接口；换 `LLM_BASE_URL` + `LLM_MODEL` 即可切到通义 / 智谱。
 
-前端默认端点 `http://127.0.0.1:8000`；发布到公网时把 `LIFE_DESK_LLM_ENDPOINT` 改成你的 HTTPS 后端地址。
+前端默认指向已部署的公网 HTTPS 端点；本地开发时把 `LIFE_DESK_LLM_ENDPOINT` 改回 `http://127.0.0.1:8000/api/parse` 即可连本机服务。
+
+**证书策略**：默认用 `certifi` 严格校验；仅当部署环境的 HTTPS 代理证书不在 CA 包中时，设 `INSECURE_SKIP_VERIFY=1` 放宽（本项目云端沙箱即此情况）。本地和生产自部署请保持留空。
 
 ## 接口
 
